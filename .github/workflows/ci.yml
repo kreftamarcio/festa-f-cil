@@ -1,0 +1,55 @@
+name: CI — Quality Gate L9
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Static secret scan (src/)
+        run: |
+          if grep -rnE "(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{35}|whsec_[A-Za-z0-9]{20,}|SUPABASE_SERVICE_ROLE_KEY|LOVABLE_API_KEY)" src/; then
+            echo "::error::Possivel segredo ou chave de servidor detectada em src/."
+            exit 1
+          fi
+          echo "Secret scan OK (src/ limpo)"
+
+      - name: Lint (ESLint)
+        run: bun run lint
+
+      - name: Typecheck (TypeScript strict)
+        run: bunx tsc --noEmit
+
+      - name: Unit tests (Vitest)
+        run: bun run test
+
+      - name: Production build (Vite + TanStack Start)
+        run: bun run build
