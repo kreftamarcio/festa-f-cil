@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Store data comes from Shopify Storefront API (src/lib/shopify.ts, version 2026-10); never mock products. Why: real catalog and checkout.
+- Cart lives in a persisted Zustand store (src/stores/cartStore.ts), synced via useCartSync in __root. Why: checkout URL must come from Shopify cartCreate.
