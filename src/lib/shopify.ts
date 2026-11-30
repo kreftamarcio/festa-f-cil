@@ -46,10 +46,12 @@ const PRODUCT_BY_HANDLE_QUERY = `
 `;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+type StorefrontResponse = any;
+
 export async function storefrontApiRequest(
   query: string,
   variables: Record<string, unknown> = {},
-): Promise<any> {
+): Promise<StorefrontResponse> {
   const response = await fetch(SHOPIFY_STOREFRONT_URL, {
     method: "POST",
     headers: {

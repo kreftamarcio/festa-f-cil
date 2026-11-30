@@ -313,9 +313,7 @@ export function SaasCommercialSections() {
               <div
                 key={plan.tier}
                 className={`flex flex-col justify-between rounded-md border p-6 ${
-                  plan.highlighted
-                    ? "border-primary bg-accent/40"
-                    : "border-border bg-card"
+                  plan.highlighted ? "border-primary bg-accent/40" : "border-border bg-card"
                 }`}
               >
                 <div>

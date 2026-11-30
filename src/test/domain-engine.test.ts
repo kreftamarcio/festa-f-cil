@@ -261,7 +261,7 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     expect(afterExpiration).toBe(1);
   });
 
-  it("criterios 5 e 6: sinal e saldo atualizam sem duplicar receita e caucao devolvida nao abate receita", () => {
+  it("criterios 5 e 6: sinal/saldo sem duplicar receita e caucao isolada", () => {
     const contracted = reaisToCents(157);
     const partialPayments: PaymentRecord[] = [
       { id: "p-1", kind: "deposit", status: "paid", amountCents: reaisToCents(50) },

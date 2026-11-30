@@ -46,7 +46,11 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
               p.priceRange.minVariantPrice.currencyCode,
             )}
           </span>
-          <AddToCartButton product={product} variant={variant} className="touch-target rounded-md" />
+          <AddToCartButton
+            product={product}
+            variant={variant}
+            className="touch-target rounded-md"
+          />
         </div>
       </div>
     </article>
