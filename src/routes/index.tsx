@@ -55,7 +55,7 @@ function Index() {
                 Nenhum item publicado na vitrine ainda
               </p>
               <p className="mt-2 max-w-xl text-base text-muted-foreground">
-                Conecte o catálogo da loja ou aplique os sprints do Supabase para exibir seus kits e
+                Conecte o catálogo da loja ou aplique os schemas do Supabase para exibir seus kits e
                 peças com disponibilidade ao vivo por data da festa.
               </p>
             </div>
@@ -69,24 +69,34 @@ function Index() {
         </div>
       </section>
 
-      <footer className="border-t border-border bg-secondary py-12">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:px-8">
-          <div>
-            <p className="font-display text-2xl font-bold text-foreground">Festa Fácil</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Plataforma de gestão para empresas de decoração, Pegue e Monte e locação de festas.
+      <footer className="border-t border-border bg-secondary py-14">
+        <div className="mx-auto max-w-6xl px-4 md:px-8">
+          <p className="type-display text-foreground">Festa Fácil</p>
+          <div className="mt-8 flex flex-col gap-6 border-t border-border pt-6 md:flex-row md:items-center md:justify-between">
+            <p className="max-w-xl text-sm text-muted-foreground">
+              Plataforma SaaS para empresas de decoração, Pegue e Monte, balões e locação de
+              mobiliário para eventos.
             </p>
-          </div>
-          <div className="flex flex-wrap gap-6 text-sm text-foreground">
-            <a href="#planos" className="hover:text-primary">
-              Planos
-            </a>
-            <a href="#faq" className="hover:text-primary">
-              Suporte e FAQ
-            </a>
-            <a href="#catalogo" className="hover:text-primary">
-              Catálogo
-            </a>
+            <nav
+              aria-label="Links do rodapé"
+              className="flex flex-wrap gap-6 text-sm text-foreground"
+            >
+              <a href="#dores" className="hover:text-primary">
+                Por que usar
+              </a>
+              <a href="#modulos" className="hover:text-primary">
+                Funcionalidades
+              </a>
+              <a href="#planos" className="hover:text-primary">
+                Planos
+              </a>
+              <a href="#faq" className="hover:text-primary">
+                Dúvidas
+              </a>
+              <a href="#catalogo" className="hover:text-primary">
+                Catálogo
+              </a>
+            </nav>
           </div>
         </div>
       </footer>
