@@ -1,23 +1,30 @@
-# Banco de Dados Festa Facil (Supabase + Lovable.dev)
+# Banco de Dados Festa Fácil (Supabase + Lovable.dev)
 
-Este diretorio guarda o contrato SQL versionado do SaaS **Festa Facil**.
+Este diretório guarda o contrato SQL versionado do SaaS **Festa Fácil**.
 
-## Por que `docs/database/` e nao `supabase/migrations/`?
+## Por que `docs/database/` e não `supabase/migrations/`?
 
-O `AGENTS.md` gerado pela Lovable determina que migrations em `supabase/migrations/` devem ser criadas pela propria Lovable para manter os tipos TypeScript e o banco sincronizados.
+O `AGENTS.md` gerado pela Lovable determina que migrations em `supabase/migrations/` devem ser criadas pela própria Lovable para manter os tipos TypeScript e o banco sincronizados.
 
-## Como aplicar na Lovable em 1 passo
+## Ordem de aplicação na Lovable
 
 1. Conecte o projeto Supabase (ou Lovable Cloud) no editor da Lovable.
 2. Envie este prompt no chat da Lovable:
 
 ```text
-Leia o arquivo docs/database/001_initial_schema.sql e aplique-o como a migration inicial oficial do Supabase, regenerando os tipos TypeScript do projeto. Nao remova nenhuma politica de RLS nem a trava de escrita da tabela subscriptions.
+Leia e aplique como migrations oficiais do Supabase, nesta ordem exata:
+1) docs/database/001_initial_schema.sql
+2) docs/database/002_saas_enterprise_schema.sql
+
+Regenere os tipos TypeScript do projeto. Não remova nenhuma política de RLS, mantenha subscriptions e billing_webhook_events restritas ao service_role, preserve a trava de imutabilidade de contratos assinados e mantenha o bloqueio RBAC de perfis operacionais nas tabelas financeiras.
 ```
 
-## O que este schema ja entrega blindado
+## O que os dois schemas entregam blindados
 
-- **Multi-tenant real com RLS em 15 tabelas**: isolamento por `organization_id` via `is_org_member()` e `has_org_role()`.
-- **Assinaturas Pro à prova de fraude**: `subscriptions` e `billing_webhook_events` bloqueiam escrita do cliente; somente webhooks via `service_role` (Stripe/Asaas/Mercado Pago) atualizam planos, com idempotencia por `(provider, event_id)`.
-- **Motor Anti-Conflito + Explosao de Kits**: `get_available_qty()` e `confirm_booking_atomic()` travam as pecas com `FOR UPDATE` em ordem deterministica, considerando janela de preparo (`prep_hours`) e higienizacao (`cleanup_hours`), tanto para itens avulsos quanto para pecas compartilhadas em kits.
-- **Paywall no banco**: `get_public_catalog()` so expoe o catalogo publico com estoque ao vivo se a loja tiver `public_catalog_enabled = true` e plano `pro` ou `scale` ativo.
+- **`001_initial_schema.sql` (Núcleo MVP — 15 tabelas):** multi-tenant com RLS, planos e assinaturas à prova de fraude, webhooks idempotentes, motor anti-conflito com `FOR UPDATE` e explosão de kits (BOM), paywall no catálogo público.
+- **`002_saas_enterprise_schema.sql` (Evolução Enterprise SaaS):**
+  - Múltiplas empresas (`companies`) e filiais (`branches`) com compartilhamento controlado de estoque.
+  - RBAC de 9 perfis (`owner`, `admin`, `manager`, `seller`, `attendant`, `stock_clerk`, `assembler`, `driver`, `financial`) validado no banco via `has_module_permission()`.
+  - Separação dos 4 status da reserva (comercial, operacional, financeiro e contratual).
+  - Rastreabilidade individual por QR (`inventory_units`), manutenção, avarias e bloqueios temporários com expiração (`reservation_holds` + `get_available_qty_v2`).
+  - CRM Kanban de 10 etapas, decorações personalizadas (custo previsto vs real), contas financeiras, contas a pagar, trilha de auditoria e contratos imutáveis após assinatura (`prevent_signed_contract_mutation`).

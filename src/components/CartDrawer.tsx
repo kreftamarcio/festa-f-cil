@@ -17,7 +17,10 @@ export function CartDrawer() {
   const { items, isLoading, isSyncing, updateQuantity, removeItem, getCheckoutUrl, syncCart } =
     useCartStore();
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = items.reduce((sum, item) => sum + parseFloat(item.price.amount) * item.quantity, 0);
+  const totalPrice = items.reduce(
+    (sum, item) => sum + parseFloat(item.price.amount) * item.quantity,
+    0,
+  );
   const currency = items[0]?.price.currencyCode ?? "BRL";
 
   useEffect(() => {
@@ -35,10 +38,15 @@ export function CartDrawer() {
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" size="icon" className="relative rounded-full" aria-label="Abrir sacola">
+        <Button
+          variant="outline"
+          size="icon"
+          className="relative rounded-md"
+          aria-label="Abrir sacola"
+        >
           <ShoppingBag className="h-5 w-5" />
           {totalItems > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">
+            <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-sm bg-primary px-1 text-xs font-semibold text-primary-foreground">
               {totalItems}
             </span>
           )}
@@ -66,8 +74,14 @@ export function CartDrawer() {
                   const img = item.product.node.images.edges[0]?.node;
                   return (
                     <div key={item.variantId} className="flex gap-4">
-                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-                        {img && <img src={img.url} alt={item.product.node.title} className="h-full w-full object-cover" />}
+                      <div className="h-16 w-16 shrink-0 overflow-hidden bg-muted">
+                        {img && (
+                          <img
+                            src={img.url}
+                            alt={item.product.node.title}
+                            className="h-full w-full object-cover"
+                          />
+                        )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <h4 className="truncate font-medium">{item.product.node.title}</h4>
@@ -76,18 +90,38 @@ export function CartDrawer() {
                             {item.selectedOptions.map((o) => o.value).join(" • ")}
                           </p>
                         )}
-                        <p className="font-semibold">{formatPrice(item.price.amount, item.price.currencyCode)}</p>
+                        <p className="tabular font-semibold">
+                          {formatPrice(item.price.amount, item.price.currencyCode)}
+                        </p>
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-2">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Remover" onClick={() => removeItem(item.variantId)}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7"
+                          aria-label="Remover"
+                          onClick={() => removeItem(item.variantId)}
+                        >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                         <div className="flex items-center gap-1">
-                          <Button variant="outline" size="icon" className="h-7 w-7" aria-label="Diminuir" onClick={() => updateQuantity(item.variantId, item.quantity - 1)}>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-7 w-7"
+                            aria-label="Diminuir"
+                            onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
+                          >
                             <Minus className="h-3 w-3" />
                           </Button>
-                          <span className="w-7 text-center text-sm">{item.quantity}</span>
-                          <Button variant="outline" size="icon" className="h-7 w-7" aria-label="Aumentar" onClick={() => updateQuantity(item.variantId, item.quantity + 1)}>
+                          <span className="tabular w-7 text-center text-sm">{item.quantity}</span>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-7 w-7"
+                            aria-label="Aumentar"
+                            onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
+                          >
                             <Plus className="h-3 w-3" />
                           </Button>
                         </div>
@@ -99,9 +133,16 @@ export function CartDrawer() {
               <div className="shrink-0 space-y-4 border-t pt-4">
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-semibold">Total</span>
-                  <span className="text-xl font-bold">{formatPrice(String(totalPrice), currency)}</span>
+                  <span className="tabular text-xl font-bold">
+                    {formatPrice(String(totalPrice), currency)}
+                  </span>
                 </div>
-                <Button onClick={handleCheckout} className="w-full rounded-full" size="lg" disabled={isLoading || isSyncing}>
+                <Button
+                  onClick={handleCheckout}
+                  className="touch-target w-full rounded-md"
+                  size="lg"
+                  disabled={isLoading || isSyncing}
+                >
                   {isLoading || isSyncing ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (

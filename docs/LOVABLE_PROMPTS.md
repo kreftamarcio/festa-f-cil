@@ -1,114 +1,121 @@
-# Prompts de Execucao na Lovable.dev (6 Sprints Verticais)
+# Prompts de Execução na Lovable.dev (10 Sprints — Fases 1, 2 e 3)
 
-Cole **um sprint por vez** no chat da Lovable. Valide cada entrega (e aguarde o CI do GitHub ficar verde) antes de avancar para o proximo.
+Cole **um sprint por vez** no chat da Lovable. Valide cada entrega e aguarde o CI do GitHub (`.github/workflows/ci.yml`) ficar verde antes de avançar.
 
-> **Pre-requisito antes do Sprint 1:** Conecte seu proprio projeto **Supabase** (em Settings -> Integrations -> Supabase) no editor da Lovable.
+> **Pré-requisito obrigatório antes do Sprint 1:** conecte o projeto **Supabase** em *Settings -> Integrations -> Supabase* no editor da Lovable.
+> **Regra visual obrigatória em todos os sprints:** leia `DESIGN.md` e `AGENTS.md` antes de criar qualquer tela (tokens semânticos, WCAG 2.2 AA, Bricolage Grotesque + Atkinson Hyperlegible Next, raio 4px, sem eyebrow pills, sem gradientes, sem emojis como ícones).
 
 ---
 
-## Sprint 1 — Banco Multi-Tenant, Auth e Onboarding
+## Fase 1 — MVP Operacional
 
+### Sprint 1 — Banco Multi-Tenant (v1 + v2), Auth e Onboarding
 ```text
-Leia o arquivo docs/database/001_initial_schema.sql e aplique-o como a migration inicial oficial do Supabase conectado, regenerando os tipos TypeScript do projeto. Nao remova nenhuma politica de RLS, nao libere escrita na tabela subscriptions e preserve as funcoes get_available_qty, confirm_booking_atomic, create_organization_with_trial e get_public_catalog.
+Leia e aplique nesta ordem como migrations oficiais do Supabase conectado, regenerando os tipos TypeScript do projeto:
+1) docs/database/001_initial_schema.sql
+2) docs/database/002_saas_enterprise_schema.sql
 
-Depois, implemente:
-1. Paginas de autenticacao (/login e /cadastro) usando Supabase Auth (email/senha) com validacao Zod v4.
-2. Fluxo de onboarding (/onboarding) para usuarios sem organizacao: formulario com nome da loja, slug unico e WhatsApp chamando a RPC create_organization_with_trial.
-3. Shell autenticado multi-tenant em /app/$orgSlug com menu lateral responsivo (Dashboard, Acervo, Kits, Agenda, Orcamentos, Clientes, Galpao, Assinatura) e banner exibindo o plano atual e dias restantes do trial.
-4. Respeite estritamente o tsconfig.json (strict, noUncheckedIndexedAccess e exactOptionalPropertyTypes) para nao gerar erros de tipo no tsc --noEmit.
+Não remova nenhuma política de RLS, mantenha subscriptions/billing_webhook_events restritas a service_role e preserve o bloqueio RBAC nas tabelas financeiras e a imutabilidade de contratos assinados.
+
+Depois implemente (seguindo DESIGN.md e tsconfig.json estrito):
+1. Autenticação (/login e /cadastro) com Supabase Auth (email/senha) e validação Zod v4.
+2. Assistente de onboarding (/onboarding) chamando create_organization_with_trial com dados da empresa, regras de retirada/devolução e percentual padrão de sinal.
+3. Shell autenticado multi-tenant em /app/$orgSlug com menu lateral responsivo no desktop e navegação inferior no mobile (Dashboard, Agenda, Reservas, Orçamentos, CRM, Produtos, Kits, Estoque, Separação, Logística, Contratos, Financeiro, WhatsApp, Loja Virtual, Relatórios, Equipe, Configurações).
 ```
 
----
-
-## Sprint 2 — Acervo de Pecas, Kits Compartilhados e Disponibilidade por Data
-
+### Sprint 2 — Acervo, Categorias, Kits Compartilhados e Motor de Disponibilidade
 ```text
-Implemente o modulo de Acervo e Kits dentro de /app/$orgSlug conectado ao Supabase:
+Implemente o módulo de Acervo e Kits em /app/$orgSlug conectado ao Supabase e reaproveitando src/lib/domain/:
 
-1. /app/$orgSlug/acervo:
-   - CRUD completo de items (nome, SKU, categoria, quantidade total, preco de locacao em R$, valor de reposicao por avaria, horas de preparo, horas de limpeza, flag visivel na vitrine, foto via bucket privado/publico no Supabase Storage).
-   - Conversao segura entre reais na UI e centavos (integer) no banco.
-   - Simulador rapido "Checar disponibilidade": seleciona data/hora de retirada e devolucao e consulta a RPC get_available_qty exibindo saldo real.
-
-2. /app/$orgSlug/kits:
-   - CRUD de kits (nome, tema, slug, foto de capa, preco do kit) com seletor de composicao na tabela kit_items (item + qty_required).
-   - Mostre claramente que a mesma peca pode participar de varios kits sem risco de reserva dupla.
-
-3. Trava de limite de plano:
-   - Crie uma migration complementar adicionando trigger BEFORE INSERT em items e organization_members para respeitar plans.max_items e plans.max_users de acordo com a assinatura ativa/trial da organizacao.
+1. /app/$orgSlug/produtos: CRUD completo de items (nome, SKU, código interno, categoria, tema, cor, dimensões, tipo reusable/consumable/service/outsourced, quantidade total, manutenção, avaria, custo de aquisição, preço de locação e reposição em centavos, prep_hours, cleanup_hours, localização física, upload de fotos no Supabase Storage, importação/exportação CSV).
+2. /app/$orgSlug/kits: CRUD de kits (básico, intermediário e premium) vinculando componentes reais em kit_items sem duplicar estoque físico, com instruções de montagem e vídeo.
+3. Simulador de disponibilidade por período chamando get_available_qty_v2 (considerando janela completa retirada-devolução + preparo/limpeza + holds ativos + avarias).
 ```
 
----
-
-## Sprint 3 — Clientes, Orcamentos Visuais, Reserva Atomica e WhatsApp
-
+### Sprint 3 — Clientes, CRM Kanban (10 Etapas) e Orçamentos Comparativos
 ```text
-Implemente o fluxo comercial ponta a ponta em /app/$orgSlug:
+Implemente CRM e Orçamentos em /app/$orgSlug:
 
-1. /app/$orgSlug/clientes: CRUD de customers com busca por nome/WhatsApp, historico de festas e badge visual quando has_damage_alert = true.
+1. /app/$orgSlug/crm:
+   - Cadastro de clientes (customers) com detecção de duplicados por telefone/CPF/e-mail e mesclagem controlada.
+   - Funil Kanban com as 10 etapas padrão (Novo contato, Em atendimento, Orçamento enviado, Aguardando resposta, Em negociação, Aguardando pagamento, Reserva confirmada, Serviço realizado, Pós-venda, Venda perdida), registro de motivo de perda e tarefas de acompanhamento.
 2. /app/$orgSlug/orcamentos:
-   - Criacao de booking (cliente, data do evento, pickup_at, return_at, endereco, desconto, frete, valor de sinal baseado em organizations.default_deposit_percent) adicionando pecas avulsas e/ou kits em booking_items.
-   - Botao "Enviar no WhatsApp" que gera mensagem formatada com resumo das pecas, datas, valor total, sinal e link de visualizacao.
-   - Botao "Confirmar Reserva" que chama exclusivamente a RPC confirm_booking_atomic(booking_id). Se o banco retornar erro de estoque insuficiente, exiba o erro exato em um toast/alerta sem alterar o status.
-3. /app/$orgSlug/agenda: calendario semanal e mensal mostrando retiradas, eventos e devolucoes filtraveis por status.
+   - Fluxo rápido de orçamento com validade configurável, duplicação de orçamento, comparador simultâneo de 3 opções de kit (básico/intermediário/premium) e geração de PDF + link público com aceite eletrônico.
+   - Botão WhatsApp Nível 1 com mensagem pré-preenchida contendo itens, datas, total e sinal.
+```
+
+### Sprint 4 — Reservas Atômicas, Agenda Inteligente e Decoração Personalizada
+```text
+Implemente Reservas, Agenda e Projetos Personalizados em /app/$orgSlug:
+
+1. /app/$orgSlug/reservas:
+   - Exibição separada dos 4 status (comercial, operacional, financeiro e contratual).
+   - Reserva temporária via reservation_holds com expiração automática e confirmação exclusivamente via RPC confirm_booking_atomic(booking_id). Se houver conflito de estoque, exibir a mensagem exata do banco sem alterar o status.
+2. /app/$orgSlug/agenda:
+   - Visualizações Diária, Semanal, Mensal e Lista, filtráveis por empresa/filial, funcionário e modalidade, exibindo status com texto + ícone (nunca só cor, conforme DESIGN.md).
+3. /app/$orgSlug/decoracoes:
+   - Projetos de decoração completa (briefing, paleta, medidas, quantidade de balões, custos previstos vs realizados, margem e checklist de montagem/desmontagem).
+```
+
+### Sprint 5 — Financeiro (Sinal, Saldo, Caixa vs Competência) e Contratos Imutáveis
+```text
+Implemente Financeiro e Contratos em /app/$orgSlug:
+
+1. /app/$orgSlug/financeiro (protegido no backend por has_module_permission('financial', 'view')):
+   - Separação clara entre contratado, efetivamente recebido e pendente usando src/lib/domain/finance.ts.
+   - Contas financeiras (dinheiro, PIX, banco, cartões, carteira), contas a pagar, categorias de despesa, fluxo de caixa vs competência, cauções reembolsáveis separadas da receita e exportação CSV/PDF.
+2. /app/$orgSlug/contratos e /contrato/$token:
+   - Modelos de contrato com variáveis dinâmicas (cliente, CPF, datas, itens, sinal, saldo, reposição, cancelamento) e geração de PDF.
+   - Página pública /contrato/$token consumindo exclusivamente get_contract_by_token e sign_contract_by_token. Qualquer alteração após assinatura cria aditivo em contract_versions.
+```
+
+### Sprint 6 — Separação, Retirada, Devolução e Modo Galpão Mobile
+```text
+Implemente a operação de galpão mobile-first em /app/$orgSlug/separacao:
+
+1. Ordem de separação imprimível (A4 e 80mm) e operável no celular com botões touch-target de 64px (conforme DESIGN.md).
+2. Checklists de retirada/entrega e devolução gravando em inspection_logs com fotos no bucket privado do Supabase Storage.
+3. Ao registrar avaria ou falta, manter item indisponível até limpeza/manutenção, calcular reposição automática e oferecer lançamento de cobrança damage_fee em payments.
 ```
 
 ---
 
-## Sprint 4 — Assinatura Pro (Asaas Sandbox -> Producao) e Vitrine Publica
+## Fase 2 — Comercialização
 
+### Sprint 7 — Assinaturas Recorrentes (Asaas), Super Admin e RBAC 9 Perfis
 ```text
-Conecte o fluxo de assinaturas SaaS usando o conector oficial da Asaas (em modo Sandbox primeiro) e a vitrine publica protegida por paywall:
+Implemente monetização SaaS e governança:
 
-1. Pagina /app/$orgSlug/assinatura:
-   - Exibe os planos da tabela plans (Start R$ 79/mes, Pro R$ 149/mes, Scale R$ 279/mes, toggle mensal/anual) e o status real de subscriptions.
-   - Fluxo de checkout de assinatura na Asaas (PIX, boleto ou cartao) rodando em server function/edge function com segredos no servidor.
-   - Endpoint de webhook da Asaas que:
-     a) valida o token do webhook (ASAAS_WEBHOOK_TOKEN) com comparacao segura;
-     b) grava o evento de forma idempotente em billing_webhook_events(provider, event_id);
-     c) atualiza subscriptions via service_role apenas com status verificado.
+1. /app/$orgSlug/assinatura: planos Start (R$ 79), Pro (R$ 149) e Scale (R$ 279) mensais/anuais, cupons, upgrade/downgrade, checkout Asaas (PIX/cartão) em server/edge function e webhook idempotente em billing_webhook_events validando ASAAS_WEBHOOK_TOKEN em tempo constante.
+2. /admin (Painel Super Admin): MRR, ARR, churn, conversão trial, ticket médio, gestão de empresas/planos/cupons/chamados e log de auditoria obrigatório para acessos de suporte.
+3. /app/$orgSlug/equipe: gestão de funcionários nos 9 perfis RBAC validados no backend, garantindo bloqueio financeiro para estoquista, montador e motorista.
+```
 
-2. Vitrine Publica Data-First em /loja/$slug:
-   - Acessivel publicamente com SSR (SEO com nome da loja e cidade).
-   - O cliente escolhe primeiro a data da festa (pickup_at / return_at); a pagina consulta a RPC get_public_catalog(slug, pickup_at, return_at).
-   - Se a loja nao tiver plano Pro/Scale ativo ou public_catalog_enabled = false, exiba tela limpa informando catalogo indisponivel.
-   - Permite montar carrinho de orcamento e finalizar enviando o pedido formatado para o WhatsApp da loja.
+### Sprint 8 — Loja Virtual / Catálogo Público e Relatórios Gerenciais
+```text
+Implemente vitrine pública e relatórios:
+
+1. /loja/$slug: catálogo SSR com seleção de data primeiro, consulta ao vivo via get_public_catalog (respeitando paywall Pro/Scale), modos orçamento e reserva online, carrinho e integração opcional com Meta Pixel/GA4 da loja.
+2. /app/$orgSlug/relatorios: faturamento, fluxo de caixa, lucro estimado, conversão, ROI do acervo, taxa de utilização, produtos avariados e indicadores CAC/ROAS com explicitação das limitações de atribuição.
 ```
 
 ---
 
-## Sprint 5 — Contrato Digital, PIX de Sinal e Modo Galpao (Checklist + Avaria)
+## Fase 3 — Automação, Mobile e Escala
 
+### Sprint 9 — WhatsApp Cloud API Oficial, Assistente IA Grounded e QR/Logística
 ```text
-Implemente fechamento juridico, cobranca de sinal e operacao de galpao mobile-first:
+Implemente automações e logística avançada:
 
-1. Contrato Digital seguro por token:
-   - Crie migration com duas RPCs SECURITY DEFINER: get_contract_by_token(p_token uuid) e sign_contract_by_token(p_token uuid, p_signer_name text, p_signer_document text, p_ip inet, p_user_agent text). Nao abra SELECT publico na tabela contracts.
-   - Pagina publica /contrato/$token mostrando itens, datas, clausulas e assinatura no celular; grava body_snapshot imutavel, data/hora, nome, CPF e IP.
-
-2. Cobranca de Sinal e Saldo (payments):
-   - Na tela do orcamento/reserva, gerar cobranca PIX via Asaas (sinal de 30%-50% e saldo).
-   - Quando o webhook confirmar pagamento do sinal, marcar payments.status = 'paid' e acionar confirm_booking_atomic automaticamente.
-
-3. Modo Galpao (/app/$orgSlug/galpao/$bookingId):
-   - Interface mobile com botoes grandes para checklist de saida (outbound) e devolucao (return) gravando em inspection_logs.
-   - Upload de foto de avaria direto da camera do celular para bucket privado no Supabase Storage.
-   - Ao registrar damaged_qty ou missing_qty > 0, calcular automaticamente o custo usando items.replacement_cost_cents e oferecer botao para gerar cobranca damage_fee em payments.
+1. /app/$orgSlug/whatsapp: conexão oficial WhatsApp Business Cloud API (sem libs não oficiais), caixa de entrada multiatendente, templates aprovados e lembretes automáticos (reserva, sinal, contrato, retirada, devolução, saldo e pós-evento).
+2. Assistente comercial de IA consultando exclusivamente RPCs reais de catálogo, preço e disponibilidade (nunca inventar valores nem confirmar reserva/pagamento sem validação no backend).
+3. Etiquetas QR por unidade (inventory_units) com leitura via câmera e /app/$orgSlug/logistica com busca por CEP, cálculo de taxa fixa/km/região e fila de entregas/motoristas.
 ```
 
----
-
-## Sprint 6 — Dashboard Financeiro, Testes Multi-Tenant e Go-Live
-
+### Sprint 10 — Multi-Empresas/Filiais, Estoque Compartilhado e App Expo
 ```text
-Finalize o SaaS para producao com observabilidade e testes automatizados:
+Finalize escala e mobile:
 
-1. Dashboard (/app/$orgSlug):
-   - KPIs reais do banco: receita confirmada no mes, sinais pendentes, festas dos proximos 7 dias, taxa de avaria e top 10 pecas com maior faturamento (ROI do acervo).
-2. Automacao de lembretes (Scale):
-   - Job agendado diario identificando reservas com retirada em D-2 e devolucao em D+1 para disparo de lembrete (respeitando org_has_feature(org_id, 'auto_whatsapp')).
-3. Suite de testes Vitest:
-   - Testes unitarios para calculo de valores/centavos, validacao Zod e componentes criticos.
-   - Script de verificacao de seguranca garantindo que nenhum segredo de servidor e importado no codigo client-side.
-4. Garanta que bun run lint, bunx tsc --noEmit, bun run test e bun run build passem com exit code 0.
+1. /app/$orgSlug/filiais: alternância entre empresas/marcas do mesmo proprietário, relatórios consolidados e transferência/compartilhamento seguro de estoque entre filiais sem conflito concorrente.
+2. Validação completa dos 18 critérios de docs/ACCEPTANCE_CRITERIA.md, verificação de backup/restore e preparação da API documentada em OpenAPI para o aplicativo React Native (Expo) Android/iOS.
 ```

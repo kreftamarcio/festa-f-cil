@@ -33,10 +33,19 @@ export function AddToCartButton({
           quantity: 1,
           selectedOptions: variant.selectedOptions,
         });
-        toast.success("Adicionado à sacola", { description: product.node.title, position: "top-center" });
+        toast.success("Adicionado à sacola", {
+          description: product.node.title,
+          position: "top-center",
+        });
       }}
     >
-      {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : variant?.availableForSale === false ? "Esgotado" : "Adicionar à sacola"}
+      {isLoading ? (
+        <Loader2 className="h-4 w-4 animate-spin" />
+      ) : variant?.availableForSale === false ? (
+        "Esgotado"
+      ) : (
+        "Adicionar à sacola"
+      )}
     </Button>
   );
 }
