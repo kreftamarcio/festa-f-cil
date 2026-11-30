@@ -84,7 +84,9 @@ export const useCartStore = create<CartStore>()(
         try {
           const result = await updateShopifyCartLine(cartId, item.lineId, quantity);
           if (result.success) {
-            set({ items: get().items.map((i) => (i.variantId === variantId ? { ...i, quantity } : i)) });
+            set({
+              items: get().items.map((i) => (i.variantId === variantId ? { ...i, quantity } : i)),
+            });
           } else if (result.cartNotFound) clearCart();
         } catch (error) {
           console.error("Failed to update quantity:", error);
@@ -135,7 +137,11 @@ export const useCartStore = create<CartStore>()(
       name: "shopify-cart",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: (state) => ({ items: state.items, cartId: state.cartId, checkoutUrl: state.checkoutUrl }),
+      partialize: (state) => ({
+        items: state.items,
+        cartId: state.cartId,
+        checkoutUrl: state.checkoutUrl,
+      }),
     },
   ),
 );

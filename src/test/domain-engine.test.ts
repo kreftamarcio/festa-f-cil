@@ -168,6 +168,53 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     expect(tuesdayAfternoon).toBe(1);
   });
 
+  it("consumiveis (baloes) permanecem baixados definitivamente apos devolucao", () => {
+    const balloons: InventoryItem = {
+      id: "item-baloes-latex",
+      organizationId: ORG_A,
+      name: "Pacote de Baloes Latex",
+      kind: "consumable",
+      totalQty: 100,
+      maintenanceQty: 0,
+      damagedQty: 0,
+      lostQty: 0,
+      prepHours: 0,
+      cleanupHours: 0,
+      active: true,
+    };
+
+    const bookings: BookingAllocation[] = [
+      {
+        bookingId: "b-passada",
+        organizationId: ORG_A,
+        status: "returned",
+        pickupAt: new Date("2026-11-20T10:00:00Z"),
+        returnAt: new Date("2026-11-23T10:00:00Z"),
+        lines: [{ itemId: balloons.id, quantity: 40 }],
+      },
+      {
+        bookingId: "b-futura",
+        organizationId: ORG_A,
+        status: "confirmed",
+        pickupAt: new Date("2026-12-10T10:00:00Z"),
+        returnAt: new Date("2026-12-12T10:00:00Z"),
+        lines: [{ itemId: balloons.id, quantity: 35 }],
+      },
+    ];
+
+    const available = getAvailableQuantity({
+      item: balloons,
+      window: {
+        pickupAt: new Date("2026-12-20T10:00:00Z"),
+        returnAt: new Date("2026-12-22T10:00:00Z"),
+      },
+      bookings,
+      kitsById: new Map(),
+    });
+
+    expect(available).toBe(25);
+  });
+
   it("criterios 8, 9 e 16: cancelamento e hold expirado liberam; avaria bloqueia", () => {
     const panel = makeRoundPanel({ totalQty: 3, damagedQty: 1, maintenanceQty: 1 });
     const kitsById = new Map<string, KitDefinition>();
@@ -214,14 +261,14 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     expect(afterExpiration).toBe(1);
   });
 
-  it("criterios 5 e 6: sinal e saldo atualizam sem duplicar receita", () => {
+  it("criterios 5 e 6: sinal e saldo atualizam sem duplicar receita e caucao devolvida nao abate receita", () => {
     const contracted = reaisToCents(157);
     const partialPayments: PaymentRecord[] = [
       { id: "p-1", kind: "deposit", status: "paid", amountCents: reaisToCents(50) },
       {
         id: "p-caucao",
         kind: "security_deposit",
-        status: "paid",
+        status: "refunded",
         amountCents: reaisToCents(100),
       },
     ];
@@ -230,7 +277,9 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     expect(partialSummary.contractedCents).toBe(15700);
     expect(partialSummary.receivedRevenueCents).toBe(5000);
     expect(partialSummary.pendingBalanceCents).toBe(10700);
-    expect(partialSummary.securityDepositHeldCents).toBe(10000);
+    expect(partialSummary.securityDepositHeldCents).toBe(0);
+    expect(partialSummary.securityDepositRefundedCents).toBe(10000);
+    expect(partialSummary.refundedCents).toBe(0);
     expect(partialSummary.financialStatus).toBe("deposit_paid");
 
     const finalSummary = calculateBookingFinancials(contracted, [
@@ -240,6 +289,14 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     expect(finalSummary.receivedRevenueCents).toBe(15700);
     expect(finalSummary.pendingBalanceCents).toBe(0);
     expect(finalSummary.financialStatus).toBe("paid");
+
+    const refundedDepositSummary = calculateBookingFinancials(contracted, [
+      { id: "p-dep", kind: "deposit", status: "paid", amountCents: reaisToCents(50) },
+      { id: "p-ref", kind: "refund", status: "paid", amountCents: reaisToCents(50) },
+    ]);
+    expect(refundedDepositSummary.receivedRevenueCents).toBe(0);
+    expect(refundedDepositSummary.pendingBalanceCents).toBe(15700);
+    expect(refundedDepositSummary.financialStatus).toBe("refunded");
   });
 
   it("criterio 7: webhooks repetidos sao ignorados com idempotencia", () => {

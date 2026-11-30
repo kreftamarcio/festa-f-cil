@@ -72,6 +72,99 @@ export function explodeKitRequirements(
   return required;
 }
 
+function bookingConsumesItem(
+  item: InventoryItem,
+  booking: BookingAllocation,
+  window: TimeWindow,
+): boolean {
+  if (item.kind === "consumable") {
+    return (
+      booking.status === "confirmed" || booking.status === "out" || booking.status === "returned"
+    );
+  }
+
+  if (booking.status !== "confirmed" && booking.status !== "out") {
+    return false;
+  }
+
+  return intervalsOverlap(
+    booking.pickupAt,
+    booking.returnAt,
+    window.pickupAt,
+    window.returnAt,
+    item.prepHours,
+    item.cleanupHours,
+  );
+}
+
+function sumBookedQuantity(params: {
+  item: InventoryItem;
+  window: TimeWindow;
+  bookings: ReadonlyArray<BookingAllocation>;
+  kitsById: ReadonlyMap<string, KitDefinition>;
+  excludeBookingId?: string;
+}): number {
+  const { item, window, bookings, kitsById, excludeBookingId } = params;
+  let reservedQty = 0;
+
+  for (const booking of bookings) {
+    if (booking.organizationId !== item.organizationId) {
+      continue;
+    }
+    if (excludeBookingId && booking.bookingId === excludeBookingId) {
+      continue;
+    }
+    if (!bookingConsumesItem(item, booking, window)) {
+      continue;
+    }
+
+    const exploded = explodeKitRequirements(booking.lines, kitsById);
+    reservedQty += exploded[item.id] ?? 0;
+  }
+
+  return reservedQty;
+}
+
+function sumActiveHoldQuantity(params: {
+  item: InventoryItem;
+  window: TimeWindow;
+  holds: ReadonlyArray<ReservationHold>;
+  now: Date;
+  excludeBookingId?: string;
+}): number {
+  const { item, window, holds, now, excludeBookingId } = params;
+  let heldQty = 0;
+
+  for (const hold of holds) {
+    if (hold.organizationId !== item.organizationId || hold.itemId !== item.id) {
+      continue;
+    }
+    if (excludeBookingId && hold.bookingId === excludeBookingId) {
+      continue;
+    }
+    if (hold.releasedAt || hold.expiresAt.getTime() <= now.getTime()) {
+      continue;
+    }
+
+    const applies =
+      item.kind === "consumable" ||
+      intervalsOverlap(
+        hold.pickupAt,
+        hold.returnAt,
+        window.pickupAt,
+        window.returnAt,
+        item.prepHours,
+        item.cleanupHours,
+      );
+
+    if (applies) {
+      heldQty += hold.quantity;
+    }
+  }
+
+  return heldQty;
+}
+
 export function getAvailableQuantity(params: {
   item: InventoryItem;
   window: TimeWindow;
@@ -101,61 +194,24 @@ export function getAvailableQuantity(params: {
 
   const unavailableQty = item.maintenanceQty + item.damagedQty + item.lostQty;
   const usableQty = Math.max(0, item.totalQty - unavailableQty);
-  let reservedQty = 0;
 
-  for (const booking of bookings) {
-    if (booking.organizationId !== item.organizationId) {
-      continue;
-    }
-    if (excludeBookingId && booking.bookingId === excludeBookingId) {
-      continue;
-    }
-    if (booking.status !== "confirmed" && booking.status !== "out") {
-      continue;
-    }
-    const overlaps = intervalsOverlap(
-      booking.pickupAt,
-      booking.returnAt,
-      window.pickupAt,
-      window.returnAt,
-      item.prepHours,
-      item.cleanupHours,
-    );
-    if (!overlaps) {
-      continue;
-    }
+  const bookedQty = sumBookedQuantity({
+    item,
+    window,
+    bookings,
+    kitsById,
+    ...(excludeBookingId ? { excludeBookingId } : {}),
+  });
 
-    const exploded = explodeKitRequirements(booking.lines, kitsById);
-    reservedQty += exploded[item.id] ?? 0;
-  }
+  const heldQty = sumActiveHoldQuantity({
+    item,
+    window,
+    holds,
+    now,
+    ...(excludeBookingId ? { excludeBookingId } : {}),
+  });
 
-  for (const hold of holds) {
-    if (hold.organizationId !== item.organizationId || hold.itemId !== item.id) {
-      continue;
-    }
-    if (excludeBookingId && hold.bookingId === excludeBookingId) {
-      continue;
-    }
-    if (hold.releasedAt) {
-      continue;
-    }
-    if (hold.expiresAt.getTime() <= now.getTime()) {
-      continue;
-    }
-    const overlaps = intervalsOverlap(
-      hold.pickupAt,
-      hold.returnAt,
-      window.pickupAt,
-      window.returnAt,
-      item.prepHours,
-      item.cleanupHours,
-    );
-    if (overlaps) {
-      reservedQty += hold.quantity;
-    }
-  }
-
-  return Math.max(0, usableQty - reservedQty);
+  return Math.max(0, usableQty - bookedQty - heldQty);
 }
 
 export function validateBookingAvailability(params: {

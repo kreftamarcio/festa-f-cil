@@ -582,16 +582,24 @@ create table if not exists public.contract_versions (
   unique (contract_id, version_number)
 );
 
--- Bloqueia alteracao silenciosa de contrato ja assinado
+-- Bloqueia alteracao ou exclusao silenciosa de contratos e aditivos ja assinados
 create or replace function public.prevent_signed_contract_mutation()
 returns trigger
 language plpgsql
 as $$
 begin
+  if tg_op = 'DELETE' then
+    if old.signed_at is not null then
+      raise exception 'Contratos ou aditivos assinados nao podem ser excluidos.';
+    end if;
+    return old;
+  end if;
+
   if old.signed_at is not null and (
     new.body_snapshot is distinct from old.body_snapshot
     or new.signer_name is distinct from old.signer_name
     or new.signer_document is distinct from old.signer_document
+    or new.signer_ip is distinct from old.signer_ip
     or new.signed_at is distinct from old.signed_at
   ) then
     raise exception 'Contratos assinados sao imutaveis. Crie um aditivo em contract_versions.';
@@ -602,7 +610,12 @@ $$;
 
 drop trigger if exists trg_contracts_immutable_when_signed on public.contracts;
 create trigger trg_contracts_immutable_when_signed
-  before update on public.contracts
+  before update or delete on public.contracts
+  for each row execute function public.prevent_signed_contract_mutation();
+
+drop trigger if exists trg_contract_versions_immutable_when_signed on public.contract_versions;
+create trigger trg_contract_versions_immutable_when_signed
+  before update or delete on public.contract_versions
   for each row execute function public.prevent_signed_contract_mutation();
 
 -- RPCs publicas seguras por token (sem SELECT publico na tabela contracts)
@@ -731,7 +744,7 @@ create table if not exists public.storefronts (
 );
 
 -- -----------------------------------------------------------------------------
--- 10. MOTOR DE DISPONIBILIDADE V2 (INCLUI AVARIA, MANUTENCAO E HOLDS ATIVOS)
+-- 10. MOTOR DE DISPONIBILIDADE V2 (INCLUI AVARIA, MANUTENCAO, CONSUMIVEIS E HOLDS)
 -- -----------------------------------------------------------------------------
 create or replace function public.get_available_qty_v2(
   p_org_id uuid,
@@ -749,6 +762,7 @@ as $$
   with base as (
     select
       i.id,
+      i.item_kind,
       greatest(0, i.total_qty - i.maintenance_qty - i.damaged_qty - i.lost_qty) as usable_qty,
       i.prep_hours,
       i.cleanup_hours
@@ -756,6 +770,33 @@ as $$
     where i.id = p_item_id
       and i.organization_id = p_org_id
       and i.active = true
+  ),
+  consumed_returned as (
+    select coalesce(sum(qty), 0)::integer as consumed_qty
+    from (
+      select bi.quantity as qty
+      from public.booking_items bi
+      join public.bookings bk on bk.id = bi.booking_id
+      cross join base b
+      where b.item_kind = 'consumable'
+        and bk.organization_id = p_org_id
+        and bk.status = 'returned'
+        and (p_exclude_booking_id is null or bk.id <> p_exclude_booking_id)
+        and bi.item_id = p_item_id
+
+      union all
+
+      select (bi.quantity * ki.qty_required) as qty
+      from public.booking_items bi
+      join public.bookings bk on bk.id = bi.booking_id
+      join public.kit_items ki on ki.kit_id = bi.kit_id
+      cross join base b
+      where b.item_kind = 'consumable'
+        and bk.organization_id = p_org_id
+        and bk.status = 'returned'
+        and (p_exclude_booking_id is null or bk.id <> p_exclude_booking_id)
+        and ki.item_id = p_item_id
+    ) c
   ),
   confirmed_used as (
     select coalesce(public.get_available_qty(p_org_id, p_item_id, p_pickup_at, p_return_at, p_exclude_booking_id), 0) as base_avail,
@@ -782,14 +823,15 @@ as $$
             '[)'
           )
   )
-  select greatest(0, b.usable_qty - (cu.raw_total - cu.base_avail) - ah.hold_qty)
+  select greatest(0, b.usable_qty - (cu.raw_total - cu.base_avail) - cr.consumed_qty - ah.hold_qty)
   from base b
   cross join confirmed_used cu
+  cross join consumed_returned cr
   cross join active_holds ah;
 $$;
 
 -- -----------------------------------------------------------------------------
--- 11. ROW LEVEL SECURITY (RLS) EM 100% DAS NOVAS TABELAS
+-- 11. ROW LEVEL SECURITY (RLS) EM 100% DAS NOVAS TABELAS E REFORCO FINANCEIRO
 -- -----------------------------------------------------------------------------
 alter table public.companies enable row level security;
 alter table public.branches enable row level security;
@@ -820,8 +862,37 @@ alter table public.whatsapp_conversations enable row level security;
 alter table public.whatsapp_messages enable row level security;
 alter table public.storefronts enable row level security;
 
+drop policy if exists "role_permissions_select_authenticated" on public.role_permissions;
 create policy "role_permissions_select_authenticated" on public.role_permissions
   for select using (auth.uid() is not null);
+
+-- memberships: leitura para membros da org; escrita restrita a owner/admin (evita escalacao de privilegio)
+drop policy if exists "memberships_org_member" on public.memberships;
+drop policy if exists "memberships_select_member" on public.memberships;
+drop policy if exists "memberships_insert_admin" on public.memberships;
+drop policy if exists "memberships_update_admin" on public.memberships;
+drop policy if exists "memberships_delete_admin" on public.memberships;
+
+create policy "memberships_select_member" on public.memberships
+  for select using (public.is_org_member(organization_id));
+
+create policy "memberships_insert_admin" on public.memberships
+  for insert with check (
+    public.has_org_role(organization_id, array['owner', 'admin']::public.org_role[])
+  );
+
+create policy "memberships_update_admin" on public.memberships
+  for update using (
+    public.has_org_role(organization_id, array['owner', 'admin']::public.org_role[])
+  )
+  with check (
+    public.has_org_role(organization_id, array['owner', 'admin']::public.org_role[])
+  );
+
+create policy "memberships_delete_admin" on public.memberships
+  for delete using (
+    public.has_org_role(organization_id, array['owner', 'admin']::public.org_role[])
+  );
 
 -- Tabelas operacionais: membros da organizacao
 do $$
@@ -829,7 +900,7 @@ declare
   t text;
 begin
   foreach t in array array[
-    'companies', 'branches', 'memberships', 'support_tickets',
+    'companies', 'branches', 'support_tickets',
     'crm_stages', 'leads', 'crm_activities', 'categories', 'suppliers',
     'inventory_units', 'inventory_movements', 'maintenance_orders',
     'reservation_holds', 'custom_decoration_projects', 'delivery_orders',
@@ -844,28 +915,44 @@ begin
   end loop;
 end $$;
 
--- Tabelas financeiras: exige permissao especifica no modulo financial (bloqueia estoquista/motorista/montador)
+-- Substitui a politica ampla payments_all_member (001) por controle granular do modulo financial
+drop policy if exists "payments_all_member" on public.payments;
+
+-- Tabelas financeiras (incluindo payments): politicas separadas por comando (SELECT/INSERT/UPDATE/DELETE)
 do $$
 declare
   t text;
 begin
   foreach t in array array[
-    'financial_accounts', 'expense_categories', 'payables', 'marketing_spend'
+    'payments', 'financial_accounts', 'expense_categories', 'payables', 'marketing_spend'
   ] loop
     execute format('drop policy if exists "%I_financial_view" on public.%I;', t, t);
+    execute format('drop policy if exists "%I_financial_write" on public.%I;', t, t);
+    execute format('drop policy if exists "%I_financial_insert" on public.%I;', t, t);
+    execute format('drop policy if exists "%I_financial_update" on public.%I;', t, t);
+    execute format('drop policy if exists "%I_financial_delete" on public.%I;', t, t);
+
     execute format(
       'create policy "%I_financial_view" on public.%I for select using (public.has_module_permission(organization_id, ''financial'', ''view''));',
       t, t
     );
-    execute format('drop policy if exists "%I_financial_write" on public.%I;', t, t);
     execute format(
-      'create policy "%I_financial_write" on public.%I for all using (public.has_module_permission(organization_id, ''financial'', ''edit'')) with check (public.has_module_permission(organization_id, ''financial'', ''create''));',
+      'create policy "%I_financial_insert" on public.%I for insert with check (public.has_module_permission(organization_id, ''financial'', ''create''));',
+      t, t
+    );
+    execute format(
+      'create policy "%I_financial_update" on public.%I for update using (public.has_module_permission(organization_id, ''financial'', ''edit'')) with check (public.has_module_permission(organization_id, ''financial'', ''edit''));',
+      t, t
+    );
+    execute format(
+      'create policy "%I_financial_delete" on public.%I for delete using (public.has_module_permission(organization_id, ''financial'', ''delete''));',
       t, t
     );
   end loop;
 end $$;
 
 -- audit_logs: leitura apenas para owner/admin da org; escrita via service_role/triggers
+drop policy if exists "audit_logs_select_admin" on public.audit_logs;
 create policy "audit_logs_select_admin" on public.audit_logs
   for select using (
     organization_id is not null

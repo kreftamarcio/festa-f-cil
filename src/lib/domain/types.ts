@@ -150,6 +150,7 @@ export interface BookingFinancialSummary {
   receivedRevenueCents: number;
   pendingBalanceCents: number;
   securityDepositHeldCents: number;
+  securityDepositRefundedCents: number;
   damageFeesPaidCents: number;
   refundedCents: number;
   financialStatus: FinancialStatus;
