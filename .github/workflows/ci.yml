@@ -13,43 +13,158 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  FORCE_COLOR: "0"
+  NO_COLOR: "1"
+
 jobs:
-  quality-gate:
-    name: Lint, Typecheck, Test & Build
+  autofix:
+    name: Autofix (Prettier + ESLint --fix)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout PR branch
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.head_ref }}
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: latest
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Static secret scan (src/)
+      - name: Format (Prettier) and fix (ESLint)
         run: |
-          if grep -rnE "(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{35}|whsec_[A-Za-z0-9]{20,}|SUPABASE_SERVICE_ROLE_KEY|LOVABLE_API_KEY)" src/; then
-            echo "::error::Possivel segredo ou chave de servidor detectada em src/."
+          bunx prettier --write "src/**/*.{ts,tsx}" "*.{js,ts}"
+          bunx eslint . --fix || true
+
+      - name: Commit formatting fixes
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if git diff --quiet; then
+            echo "Nada para corrigir."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git commit -m "style: autofix prettier/eslint"
+          git push origin "HEAD:refs/heads/${HEAD_REF}"
+
+  quality-gate:
+    name: Lint, Typecheck, Test & Build
+    needs: autofix
+    if: ${{ !cancelled() && (needs.autofix.result == 'success' || needs.autofix.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.head_ref || github.sha }}
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        id: install
+        run: |
+          mkdir -p .ci-logs
+          set -o pipefail
+          bun install --frozen-lockfile 2>&1 | tee .ci-logs/install.log
+
+      - name: Static secret scan (src/)
+        id: secrets
+        continue-on-error: true
+        run: |
+          PATTERN="(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{35}|whsec_[A-Za-z0-9]{20,}|SUPABASE_SERVICE_ROLE_KEY|LOVABLE_API_KEY)"
+          MATCHES="$(grep -rnoE "${PATTERN}" src/ | cut -d: -f1,2 || true)"
+          if [ -n "${MATCHES}" ]; then
+            echo "${MATCHES}" > .ci-logs/secrets.log
+            echo "::error::Possivel segredo ou chave de servidor detectada em src/ (arquivo:linha no log)."
             exit 1
           fi
-          echo "Secret scan OK (src/ limpo)"
+          echo "Secret scan OK (src/ limpo)" | tee .ci-logs/secrets.log
 
       - name: Lint (ESLint)
-        run: bun run lint
+        id: lint
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          bun run lint 2>&1 | tee .ci-logs/lint.log
 
       - name: Typecheck (TypeScript strict)
-        run: bunx tsc --noEmit
+        id: typecheck
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          bunx tsc --noEmit 2>&1 | tee .ci-logs/typecheck.log
 
       - name: Unit tests (Vitest)
-        run: bun run test
+        id: test
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          bun run test 2>&1 | tee .ci-logs/test.log
 
       - name: Production build (Vite + TanStack Start)
-        run: bun run build
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          bun run build 2>&1 | tee .ci-logs/build.log
+
+      - name: Quality report (PR comment + job summary)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          OUT_INSTALL: ${{ steps.install.outcome }}
+          OUT_SECRETS: ${{ steps.secrets.outcome }}
+          OUT_LINT: ${{ steps.lint.outcome }}
+          OUT_TYPECHECK: ${{ steps.typecheck.outcome }}
+          OUT_TEST: ${{ steps.test.outcome }}
+          OUT_BUILD: ${{ steps.build.outcome }}
+        run: bash .github/scripts/quality-report.sh
+
+      - name: Enforce quality gate
+        if: always()
+        env:
+          OUT_INSTALL: ${{ steps.install.outcome }}
+          OUT_SECRETS: ${{ steps.secrets.outcome }}
+          OUT_LINT: ${{ steps.lint.outcome }}
+          OUT_TYPECHECK: ${{ steps.typecheck.outcome }}
+          OUT_TEST: ${{ steps.test.outcome }}
+          OUT_BUILD: ${{ steps.build.outcome }}
+        run: |
+          for outcome in "${OUT_INSTALL}" "${OUT_SECRETS}" "${OUT_LINT}" "${OUT_TYPECHECK}" "${OUT_TEST}" "${OUT_BUILD}"; do
+            if [ "${outcome}" != "success" ]; then
+              echo "::error::Quality gate reprovado (etapa com resultado: ${outcome})."
+              exit 1
+            fi
+          done
+          echo "Quality gate aprovado: install, secret scan, lint, typecheck, testes e build."
