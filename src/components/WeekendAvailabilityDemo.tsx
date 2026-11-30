@@ -200,11 +200,7 @@ export function WeekendAvailabilityDemo() {
         <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Teste a explosão de kits no mesmo acervo
         </p>
-        <div
-          role="group"
-          aria-label="Escolher tema de kit"
-          className="mt-2 grid grid-cols-3 gap-2"
-        >
+        <div role="group" aria-label="Escolher tema de kit" className="mt-2 grid grid-cols-3 gap-2">
           {DEMO_KITS.map((kit) => {
             const selected = kit.id === activeKit.id;
             const btnStyle = selected
