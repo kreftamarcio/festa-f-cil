@@ -81,7 +81,15 @@ export function getAvailableQuantity(params: {
   now?: Date;
   excludeBookingId?: string;
 }): number {
-  const { item, window, bookings, kitsById, holds = [], now = new Date(), excludeBookingId } = params;
+  const {
+    item,
+    window,
+    bookings,
+    kitsById,
+    holds = [],
+    now = new Date(),
+    excludeBookingId,
+  } = params;
 
   if (!item.active) {
     return 0;
@@ -91,7 +99,8 @@ export function getAvailableQuantity(params: {
     throw new Error("Data de devolucao deve ser posterior a data de retirada.");
   }
 
-  const usableQty = Math.max(0, item.totalQty - item.maintenanceQty - item.damagedQty - item.lostQty);
+  const unavailableQty = item.maintenanceQty + item.damagedQty + item.lostQty;
+  const usableQty = Math.max(0, item.totalQty - unavailableQty);
   let reservedQty = 0;
 
   for (const booking of bookings) {

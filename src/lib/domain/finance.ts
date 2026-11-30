@@ -33,7 +33,9 @@ export function calculateBookingFinancials(
       throw new Error(`Pagamento ${payment.id} possui valor em centavos invalido.`);
     }
 
-    if (payment.status === "refunded" || (payment.kind === "refund" && payment.status === "paid")) {
+    const isRefunded =
+      payment.status === "refunded" || (payment.kind === "refund" && payment.status === "paid");
+    if (isRefunded) {
       refundedCents += payment.amountCents;
       continue;
     }

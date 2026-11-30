@@ -56,7 +56,7 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     expect(() => assertSameOrganization(ORG_A, ORG_B)).toThrow(/outra organizacao/i);
   });
 
-  it("criterios 2 e 3: kits diferentes compartilhando 5 paineis bloqueiam a 6a reserva", () => {
+  it("criterios 2 e 3: kits compartilhando 5 paineis bloqueiam a 6a reserva", () => {
     const panel = makeRoundPanel({ totalQty: 5 });
     const safariCover = makeCover("item-capa-safari", "Capa Safari");
     const gardenCover = makeCover("item-capa-jardim", "Capa Jardim");
@@ -131,7 +131,7 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     expect(sixthAttempt.conflicts[0]?.availableQty).toBe(0);
   });
 
-  it("criterio 4: reserva de sexta a segunda bloqueia todo o periodo incluindo limpeza", () => {
+  it("criterio 4: reserva de sexta a segunda bloqueia todo o periodo", () => {
     const panel = makeRoundPanel({ totalQty: 1, prepHours: 4, cleanupHours: 12 });
     const kitsById = new Map<string, KitDefinition>();
     const bookings: BookingAllocation[] = [
@@ -168,7 +168,7 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     expect(tuesdayAfternoon).toBe(1);
   });
 
-  it("criterios 8, 9 e 16: cancelamento e hold expirado liberam estoque; avaria mantem bloqueado", () => {
+  it("criterios 8, 9 e 16: cancelamento e hold expirado liberam; avaria bloqueia", () => {
     const panel = makeRoundPanel({ totalQty: 3, damagedQty: 1, maintenanceQty: 1 });
     const kitsById = new Map<string, KitDefinition>();
     const window = {
@@ -193,7 +193,6 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
       expiresAt: new Date("2026-11-30T15:00:00Z"),
     };
 
-    // Com hold ativo, a 1 unidade saudavel restante fica bloqueada
     const duringHold = getAvailableQuantity({
       item: panel,
       window,
@@ -204,7 +203,6 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     });
     expect(duringHold).toBe(0);
 
-    // Apos expiracao do hold, libera apenas 1 (as 2 em avaria/manutencao seguem bloqueadas)
     const afterExpiration = getAvailableQuantity({
       item: panel,
       window,
@@ -216,11 +214,16 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     expect(afterExpiration).toBe(1);
   });
 
-  it("criterios 5 e 6: sinal de R$ 50 atualiza saldo para R$ 107; saldo final nao duplica receita e caucao fica separada", () => {
+  it("criterios 5 e 6: sinal e saldo atualizam sem duplicar receita", () => {
     const contracted = reaisToCents(157);
     const partialPayments: PaymentRecord[] = [
       { id: "p-1", kind: "deposit", status: "paid", amountCents: reaisToCents(50) },
-      { id: "p-caucao", kind: "security_deposit", status: "paid", amountCents: reaisToCents(100) },
+      {
+        id: "p-caucao",
+        kind: "security_deposit",
+        status: "paid",
+        amountCents: reaisToCents(100),
+      },
     ];
 
     const partialSummary = calculateBookingFinancials(contracted, partialPayments);
@@ -250,7 +253,7 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
     expect(duplicate.duplicate).toBe(true);
   });
 
-  it("criterio 10: estoquista, montador e motorista nao acessam dados financeiros", () => {
+  it("criterio 10: estoquista, montador e motorista nao acessam financeiro", () => {
     expect(hasRolePermission("stock_clerk", "inventory", "view")).toBe(true);
     expect(hasRolePermission("stock_clerk", "picking", "edit")).toBe(true);
     expect(hasRolePermission("stock_clerk", "financial", "view")).toBe(false);
@@ -262,6 +265,7 @@ describe("Motor de Dominio Festa Facil SaaS (Criterios Secao 33)", () => {
 
   it("criterio 12: contrato assinado bloqueia alteracao silenciosa", () => {
     expect(() => assertContractMutable(null)).not.toThrow();
-    expect(() => assertContractMutable(new Date("2026-11-30T14:00:00Z"))).toThrow(/imutavel|aditivo/i);
+    const signedAt = new Date("2026-11-30T14:00:00Z");
+    expect(() => assertContractMutable(signedAt)).toThrow(/aditivo/i);
   });
 });
