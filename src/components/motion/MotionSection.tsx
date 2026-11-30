@@ -7,11 +7,7 @@ interface MotionSectionProps {
   delay?: number;
 }
 
-export function MotionSection({
-  children,
-  className = "",
-  delay = 0,
-}: MotionSectionProps) {
+export function MotionSection({ children, className = "", delay = 0 }: MotionSectionProps) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 16 }}
@@ -29,4 +25,3 @@ export function MotionSection({
     </motion.section>
   );
 }
-

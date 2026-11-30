@@ -28,20 +28,10 @@ export type PermissionAction = "view" | "create" | "edit" | "delete" | "export";
 export type ItemKind = "reusable" | "consumable" | "service" | "outsourced";
 
 export type BookingLegacyStatus =
-  | "draft"
-  | "quoted"
-  | "confirmed"
-  | "out"
-  | "returned"
-  | "cancelled";
+  "draft" | "quoted" | "confirmed" | "out" | "returned" | "cancelled";
 
 export type CommercialStatus =
-  | "draft"
-  | "quoted"
-  | "awaiting_approval"
-  | "approved"
-  | "lost"
-  | "cancelled";
+  "draft" | "quoted" | "awaiting_approval" | "approved" | "lost" | "cancelled";
 
 export type OperationalStatus =
   | "pending_picking"
@@ -54,12 +44,7 @@ export type OperationalStatus =
   | "overdue";
 
 export type FinancialStatus =
-  | "unpaid"
-  | "deposit_paid"
-  | "partially_paid"
-  | "paid"
-  | "overdue"
-  | "refunded";
+  "unpaid" | "deposit_paid" | "partially_paid" | "paid" | "overdue" | "refunded";
 
 export type ContractStatus = "not_generated" | "sent" | "signed" | "amended" | "voided";
 

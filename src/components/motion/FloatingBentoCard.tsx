@@ -6,10 +6,7 @@ interface FloatingBentoCardProps {
   className?: string;
 }
 
-export function FloatingBentoCard({
-  children,
-  className = "",
-}: FloatingBentoCardProps) {
+export function FloatingBentoCard({ children, className = "" }: FloatingBentoCardProps) {
   return (
     <motion.div
       whileHover={{
@@ -23,4 +20,3 @@ export function FloatingBentoCard({
     </motion.div>
   );
 }
-
