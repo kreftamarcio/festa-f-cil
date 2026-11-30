@@ -73,9 +73,10 @@ export async function storefrontApiRequest(
   if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
   const data = await response.json();
   if (data.errors) {
-    throw new Error(
-      `Error calling Shopify: ${(data.errors as Array<{ message: string }>).map((e) => e.message).join(", ")}`,
-    );
+    const errorMessages = (data.errors as Array<{ message: string }>)
+      .map((e) => e.message)
+      .join(", ");
+    throw new Error(`Error calling Shopify: ${errorMessages}`);
   }
   return data;
 }
