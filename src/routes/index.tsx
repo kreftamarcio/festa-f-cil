@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { fetchProducts } from "@/lib/shopify";
 import { ProductCard } from "@/components/ProductCard";
-import { SaasCommercialSections } from "@/components/SaasCommercialSections";
+import { FirecrawlFestaLanding } from "@/components/FirecrawlFestaLanding";
 
 const productsQuery = queryOptions({
   queryKey: ["products"],
@@ -40,7 +40,7 @@ function Index() {
 
   return (
     <main>
-      <SaasCommercialSections />
+      <FirecrawlFestaLanding />
 
       <section id="catalogo" className="bg-background section-y">
         <div className="mx-auto max-w-6xl px-4 md:px-8">
