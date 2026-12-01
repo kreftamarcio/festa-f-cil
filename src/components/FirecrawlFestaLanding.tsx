@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   Calendar,
@@ -111,6 +112,69 @@ const FAQS = [
   },
 ];
 
+function buildAiPartyPlan(prompt: string) {
+  const guestsMatch = prompt.match(/(\d+)\s*(pessoas|convidados|pax)?/i);
+  const guests = guestsMatch ? Math.max(10, Math.min(1000, Number(guestsMatch[1]))) : 60;
+  const lower = prompt.toLowerCase();
+  const tipo = lower.includes("casamento")
+    ? "Casamento"
+    : lower.includes("15")
+      ? "15 Anos"
+      : lower.includes("corporativo")
+        ? "Evento Corporativo"
+        : "Aniversário & Rooftop";
+
+  const buffet = guests * 70;
+  const decoracao = Math.round(guests * 35 + 450);
+  const som = lower.includes("dj") || lower.includes("som") ? 2100 : 1400;
+  const total = buffet + decoracao + som;
+  const fmt = (v: number) =>
+    v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+  return {
+    guests,
+    totalFmt: fmt(total),
+    perGuestFmt: fmt(total / guests),
+    payloads: {
+      cronograma: JSON.stringify(
+        {
+          evento: tipo,
+          convidados: guests,
+          etapas: [
+            "18:00 — Recepção & Welcome Drinks",
+            "19:30 — Buffet & Ilha Gastronômica",
+            "21:00 — DJ Set + Pista Neon",
+          ],
+        },
+        null,
+        2
+      ),
+      orcamento: JSON.stringify(
+        {
+          total_estimado: fmt(total),
+          por_pessoa: fmt(total / guests),
+          categorias: {
+            buffet: fmt(buffet),
+            decoracao: fmt(decoracao),
+            som_iluminacao: fmt(som),
+          },
+        },
+        null,
+        2
+      ),
+      checklist: JSON.stringify(
+        [
+          { item: `Confirmar buffet para ${guests} convidados`, status: "ok" },
+          { item: "Enviar convite digital interativo", status: "ok" },
+          { item: "Bloquear acervo de decoração na data", status: "ia_ready" },
+        ],
+        null,
+        2
+      ),
+    } as Record<string, string>,
+  };
+}
+
 export function FirecrawlFestaLanding() {
   const [activeTab, setActiveTab] = useState("cronograma");
   const [billing, setBilling] = useState<"monthly" | "annual">("annual");
@@ -118,6 +182,10 @@ export function FirecrawlFestaLanding() {
   const [partyPrompt, setPartyPrompt] = useState(
     "Festa de 30 anos para 60 pessoas com buffet e DJ"
   );
+  const [appliedPrompt, setAppliedPrompt] = useState(
+    "Festa de 30 anos para 60 pessoas com buffet e DJ"
+  );
+  const aiPlan = useMemo(() => buildAiPartyPlan(appliedPrompt), [appliedPrompt]);
 
   return (
     <div className="bg-[#f9f9f9] text-[#111827] dark:bg-[#0b0f17] dark:text-white">
@@ -175,41 +243,69 @@ export function FirecrawlFestaLanding() {
             </p>
           </div>
 
-          <FloatingBentoCard className="mx-auto mt-10 max-w-4xl">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <input
-                type="text"
-                value={partyPrompt}
-                onChange={(e) => setPartyPrompt(e.target.value)}
-                aria-label="Descreva sua festa"
-                className="flex-1 rounded-lg border border-black/10 bg-[#f9f9f9] px-4 py-2.5 text-sm outline-none focus:border-[#e11d48] dark:border-white/10 dark:bg-[#141923]"
-              />
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#e11d48] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#be123c]"
-              >
-                <Wand2 className="h-4 w-4" />
-                Gerar Plano
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
+          {/* Dashboard AI Live com Ultraleds + Motion Frames */}
+          <div className="relative mx-auto mt-10 max-w-4xl rounded-2xl p-[1.5px] bg-gradient-to-r from-[#e11d48] via-[#7c3aed] to-[#06b6d4] shadow-[0_0_40px_-10px_rgba(225,29,72,0.45)]">
+            <div className="rounded-[15px] bg-white/95 p-5 dark:bg-[#0f1420]/95">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-emerald-500">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                  AI ENGINE LIVE • RESPOSTA AUTOMÁTICA
+                </span>
+                <div className="flex gap-3 font-mono text-[11px] text-neutral-500 tabular-nums">
+                  <span>{aiPlan.guests} pax</span>
+                  <span>•</span>
+                  <span className="text-[#e11d48] font-semibold">{aiPlan.totalFmt}</span>
+                  <span>•</span>
+                  <span>{aiPlan.perGuestFmt}/pessoa</span>
+                </div>
+              </div>
 
-            <div className="mt-5 flex items-center justify-between gap-4 border-b border-black/5 pb-3 dark:border-white/10">
-              <AnimatedPillTabs
-                tabs={DEMO_TABS}
-                activeId={activeTab}
-                onChange={setActiveTab}
-                layoutId="hero-showcase-pill"
-              />
-              <span className="hidden font-mono text-xs text-neutral-500 sm:inline">
-                JSON / Tempo Real
-              </span>
-            </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <input
+                  type="text"
+                  value={partyPrompt}
+                  onChange={(e) => setPartyPrompt(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && setAppliedPrompt(partyPrompt)}
+                  aria-label="Descreva sua festa"
+                  className="flex-1 rounded-lg border border-black/10 bg-[#f9f9f9] px-4 py-2.5 text-sm outline-none focus:border-[#e11d48] dark:border-white/10 dark:bg-[#141923]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setAppliedPrompt(partyPrompt)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#e11d48] to-[#7c3aed] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                >
+                  <Wand2 className="h-4 w-4" />
+                  Gerar Plano
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
 
-            <pre className="mt-4 overflow-x-auto rounded-lg bg-[#111827] p-4 font-mono text-xs leading-relaxed text-emerald-300">
-              {DEMO_PAYLOADS[activeTab]}
-            </pre>
-          </FloatingBentoCard>
+              <div className="mt-5 flex items-center justify-between gap-4 border-b border-black/5 pb-3 dark:border-white/10">
+                <AnimatedPillTabs
+                  tabs={DEMO_TABS}
+                  activeId={activeTab}
+                  onChange={setActiveTab}
+                  layoutId="hero-showcase-pill"
+                />
+                <span className="hidden font-mono text-xs text-neutral-500 sm:inline">
+                  JSON / Tempo Real
+                </span>
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.pre
+                  key={`${activeTab}-${appliedPrompt}`}
+                  initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                  transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                  className="mt-4 overflow-x-auto rounded-lg bg-[#111827] p-4 font-mono text-xs leading-relaxed text-emerald-300"
+                >
+                  {aiPlan.payloads[activeTab]}
+                </motion.pre>
+              </AnimatePresence>
+            </div>
+          </div>
         </MotionSection>
 
         {/* 3. Social Proof Marquee */}
