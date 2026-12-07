@@ -67,4 +67,3 @@ function SitemapPage() {
     </main>
   );
 }
-

@@ -34,11 +34,10 @@ export const STRIPE_PLANS: Record<StripePlanConfig["code"], StripePlanConfig> = 
 export function buildStripeCheckoutPayload(
   planCode: StripePlanConfig["code"],
   billing: "monthly" | "annual",
-  tenantId: string
+  tenantId: string,
 ) {
   const plan = STRIPE_PLANS[planCode];
-  const unitAmount =
-    billing === "annual" ? plan.annualPriceCents : plan.monthlyPriceCents;
+  const unitAmount = billing === "annual" ? plan.annualPriceCents : plan.monthlyPriceCents;
   return {
     mode: "subscription" as const,
     client_reference_id: tenantId,

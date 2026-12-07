@@ -100,8 +100,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
+        // Design system v2 (DESIGN.md): Aleo 300/400 for headings, Atkinson Hyperlegible Next for
+        // text, Atkinson Hyperlegible Mono for short labels and numbers. Aleo 700 stays only while
+        // legacy screens still use font-bold headings: drop it when the last one migrates.
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Bricolage+Grotesque:wght@500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Aleo:wght@300;400;700&family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;500;700&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],

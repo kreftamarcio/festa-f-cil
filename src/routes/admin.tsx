@@ -12,9 +12,7 @@ function SuperAdminPage() {
       <div className="mx-auto max-w-6xl space-y-8">
         <div>
           <span className="font-mono text-xs text-[#e11d48]">SUPER ADMIN SAAS</span>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Governança Global da Plataforma
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight">Governança Global da Plataforma</h1>
         </div>
 
         <MotionSection className="grid gap-4 sm:grid-cols-3">
@@ -38,4 +36,3 @@ function SuperAdminPage() {
     </main>
   );
 }
-

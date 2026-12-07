@@ -12,11 +12,14 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Festa Facil Design System v1 (source of truth: /DESIGN.md).
+ * Festa Facil Design System v2 (source of truth: /DESIGN.md).
  *
- * Paper, ink and balloon: one ground (papel), one ink (azul-caneta), one accent for actions
- * (verde muro-ingles) and one field colour for whole sections (amarelo-balao).
- * All colours are oklch and were checked for WCAG 2.2 AA contrast (see DESIGN.md).
+ * Papel, caneta e balao sobre uma grade de fios: one ground (chao), white only on panels
+ * (painel), one ink (tinta) for text and straight buttons, and one accent (balao) for the
+ * chosen date and the primary action. Blue (caneta), green (livre) and red (avaria) are data
+ * and status colours only. Sections are split by 1px rules (fio), never by floating cards.
+ * All colours are oklch, inside the sRGB gamut, and were checked for WCAG 2.2 AA contrast
+ * (see the receipt in DESIGN.md).
  *
  * To add a new semantic color:
  * 1. Add the variable to :root (light value) and .dark (dark value)
@@ -24,27 +27,28 @@
  */
 
 @theme inline {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Aleo", Georgia, "Times New Roman", serif;
   --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* No shadows at rest. Only floating layers (menus, dialogs, drawers) get --shadow-overlay. */
   --shadow-soft: 0 0 0 oklch(0 0 0 / 0);
-  --shadow-overlay: 0 1px 2px oklch(0.22 0.03 262 / 0.08), 0 12px 32px -8px oklch(0.22 0.03 262 / 0.24);
+  --shadow-overlay: 0 1px 2px oklch(0.2 0.03 262 / 0.08), 0 12px 32px -8px oklch(0.2 0.03 262 / 0.24);
 
-  /* Motion: short, purposeful, always with a reduced-motion fallback. */
+  /* Motion: only on state change, always with a reduced-motion fallback. */
   --ease-festa: cubic-bezier(0.2, 0, 0, 1);
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 320ms;
 
-  /* Shape: near-square controls and surfaces, decided once. */
-  --radius-sm: calc(var(--radius) - 2px);
+  /* Shape: 2px everywhere, decided once. Photos stay square. */
+  --radius-sm: var(--radius);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 4px);
-  --radius-3xl: calc(var(--radius) + 4px);
-  --radius-4xl: calc(var(--radius) + 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -64,6 +68,9 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-field: var(--field);
   --color-field-foreground: var(--field-foreground);
+  --color-caneta: var(--caneta);
+  --color-livre: var(--livre);
+  --color-fio: var(--fio);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -84,92 +91,103 @@
 }
 
 :root {
-  --radius: 0.25rem;
+  --radius: 0.125rem;
 
-  /* Ground and ink */
-  --background: oklch(0.985 0.004 250);
-  --foreground: oklch(0.22 0.03 262);
+  /* Chao (ground), painel (white, panels only) and tinta (ink). */
+  --background: oklch(0.955 0.004 250);
+  --foreground: oklch(0.2 0.03 262);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.03 262);
+  --card-foreground: oklch(0.2 0.03 262);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.03 262);
+  --popover-foreground: oklch(0.2 0.03 262);
 
-  /* Accent: the action colour (buttons, links, selected state). 6.5:1 on paper. */
-  --primary: oklch(0.46 0.09 160);
+  /* Tinta is the straight button, links and focus. 17.36:1 with its foreground. */
+  --primary: oklch(0.2 0.03 262);
   --primary-foreground: oklch(0.985 0.004 250);
 
-  /* Quiet surfaces */
-  --secondary: oklch(0.955 0.006 250);
-  --secondary-foreground: oklch(0.22 0.03 262);
-  --muted: oklch(0.955 0.006 250);
-  --muted-foreground: oklch(0.45 0.02 262);
-  --accent: oklch(0.93 0.03 160);
-  --accent-foreground: oklch(0.22 0.03 262);
+  /*
+   * Papel-sombra: hover, pressed and quiet surfaces. It is the darkest light surface, so every
+   * text colour is checked against it: avaria 4.87:1, caneta 4.92:1, livre 4.57:1 (all AA).
+   */
+  --secondary: oklch(0.925 0.006 250);
+  --secondary-foreground: oklch(0.2 0.03 262);
+  --muted: oklch(0.925 0.006 250);
+  --muted-foreground: oklch(0.43 0.02 262);
+  --accent: oklch(0.925 0.006 250);
+  --accent-foreground: oklch(0.2 0.03 262);
 
-  /* Field: amarelo-balao, whole sections only, always with ink text (11.3:1). */
-  --field: oklch(0.86 0.17 92);
-  --field-foreground: oklch(0.22 0.03 262);
+  /* Balao: the only accent. Chosen date and primary action, always with tinta text (12.20:1). */
+  --field: oklch(0.87 0.17 92);
+  --field-foreground: oklch(0.2 0.03 262);
 
-  /* Avaria: errors and damage only. 5.1:1 both ways on paper. */
-  --destructive: oklch(0.55 0.19 27);
+  /* Data and status only, always next to text and an icon. */
+  --caneta: oklch(0.5 0.17 258);
+  --livre: oklch(0.5 0.1 160);
+  --destructive: oklch(0.52 0.19 27);
   --destructive-foreground: oklch(0.985 0.004 250);
 
-  /* Lines: --border for tables and dividers inside data; --input meets 3:1 for form controls. */
-  --border: oklch(0.89 0.008 250);
-  --input: oklch(0.62 0.015 255);
-  --ring: oklch(0.22 0.03 262);
+  /* Fio groups sections (decoration, 1px). --input meets 3:1 on chao and painel for controls. */
+  --fio: oklch(0.2 0.03 262 / 12%);
+  --ponto: oklch(0.2 0.03 262 / 16%);
+  --border: oklch(0.2 0.03 262 / 12%);
+  --input: oklch(0.6 0.015 255);
+  --ring: oklch(0.2 0.03 262);
 
-  --chart-1: oklch(0.46 0.09 160);
-  --chart-2: oklch(0.86 0.17 92);
-  --chart-3: oklch(0.22 0.03 262);
-  --chart-4: oklch(0.55 0.19 27);
-  --chart-5: oklch(0.62 0.015 255);
+  --chart-1: oklch(0.5 0.17 258);
+  --chart-2: oklch(0.87 0.17 92);
+  --chart-3: oklch(0.2 0.03 262);
+  --chart-4: oklch(0.52 0.19 27);
+  --chart-5: oklch(0.5 0.1 160);
 
-  --sidebar: oklch(0.955 0.006 250);
-  --sidebar-foreground: oklch(0.22 0.03 262);
-  --sidebar-primary: oklch(0.46 0.09 160);
+  --sidebar: oklch(0.955 0.004 250);
+  --sidebar-foreground: oklch(0.2 0.03 262);
+  --sidebar-primary: oklch(0.2 0.03 262);
   --sidebar-primary-foreground: oklch(0.985 0.004 250);
-  --sidebar-accent: oklch(0.93 0.03 160);
-  --sidebar-accent-foreground: oklch(0.22 0.03 262);
-  --sidebar-border: oklch(0.89 0.008 250);
-  --sidebar-ring: oklch(0.22 0.03 262);
+  --sidebar-accent: oklch(0.925 0.006 250);
+  --sidebar-accent-foreground: oklch(0.2 0.03 262);
+  --sidebar-border: oklch(0.2 0.03 262 / 12%);
+  --sidebar-ring: oklch(0.2 0.03 262);
 }
 
 .dark {
   color-scheme: dark;
   --background: oklch(0.19 0.02 262);
   --foreground: oklch(0.96 0.005 250);
-  --card: oklch(0.23 0.025 262);
+  --card: oklch(0.24 0.025 262);
   --card-foreground: oklch(0.96 0.005 250);
-  --popover: oklch(0.23 0.025 262);
+  --popover: oklch(0.24 0.025 262);
   --popover-foreground: oklch(0.96 0.005 250);
-  --primary: oklch(0.74 0.11 160);
+  --primary: oklch(0.96 0.005 250);
   --primary-foreground: oklch(0.19 0.02 262);
-  --secondary: oklch(0.27 0.025 262);
+  --secondary: oklch(0.28 0.025 262);
   --secondary-foreground: oklch(0.96 0.005 250);
-  --muted: oklch(0.27 0.025 262);
+  --muted: oklch(0.28 0.025 262);
   --muted-foreground: oklch(0.76 0.015 250);
-  --accent: oklch(0.3 0.04 160);
+  --accent: oklch(0.28 0.025 262);
   --accent-foreground: oklch(0.96 0.005 250);
-  --field: oklch(0.86 0.17 92);
-  --field-foreground: oklch(0.22 0.03 262);
+  --field: oklch(0.87 0.17 92);
+  --field-foreground: oklch(0.2 0.03 262);
+  --caneta: oklch(0.7 0.14 255);
+  --livre: oklch(0.74 0.11 160);
   --destructive: oklch(0.7 0.16 27);
   --destructive-foreground: oklch(0.19 0.02 262);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(0.56 0.02 255);
+  --fio: oklch(1 0 0 / 14%);
+  --ponto: oklch(1 0 0 / 16%);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(0.6 0.02 255);
   --ring: oklch(0.96 0.005 250);
-  --chart-1: oklch(0.74 0.11 160);
-  --chart-2: oklch(0.86 0.17 92);
+  --chart-1: oklch(0.7 0.14 255);
+  --chart-2: oklch(0.87 0.17 92);
   --chart-3: oklch(0.96 0.005 250);
   --chart-4: oklch(0.7 0.16 27);
-  --chart-5: oklch(0.56 0.02 255);
-  --sidebar: oklch(0.23 0.025 262);
+  --chart-5: oklch(0.74 0.11 160);
+  --sidebar: oklch(0.19 0.02 262);
   --sidebar-foreground: oklch(0.96 0.005 250);
-  --sidebar-primary: oklch(0.74 0.11 160);
+  --sidebar-primary: oklch(0.96 0.005 250);
   --sidebar-primary-foreground: oklch(0.19 0.02 262);
-  --sidebar-accent: oklch(0.3 0.04 160);
+  --sidebar-accent: oklch(0.28 0.025 262);
   --sidebar-accent-foreground: oklch(0.96 0.005 250);
-  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-border: oklch(1 0 0 / 14%);
   --sidebar-ring: oklch(0.96 0.005 250);
 }
 
@@ -196,13 +214,14 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    font-weight: 300;
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
   h1 {
-    line-height: 0.98;
-    letter-spacing: -0.035em;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
   }
 
   /* House rule: no styled accent word inside a headline. */
@@ -249,25 +268,25 @@
 @utility type-display {
   font-family: var(--font-display);
   font-size: clamp(2.75rem, 1.6rem + 5.2vw, 6.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
-  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  font-weight: 300;
 }
 
 @utility type-title {
   font-family: var(--font-display);
   font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
-  line-height: 1;
+  line-height: 1.06;
   letter-spacing: -0.025em;
-  font-weight: 700;
+  font-weight: 300;
 }
 
 @utility type-heading {
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
-  line-height: 1.1;
+  line-height: 1.12;
   letter-spacing: -0.02em;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 @utility type-lead {
@@ -278,6 +297,33 @@
 /* Prices, quantities and dates align in columns. */
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Short label or number in mono: section labels, prices in tables, counts. Never body copy. */
+@utility rotulo {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+/* Corner mark where a section rule meets the frame. Place it on a position: relative parent. */
+@utility cruzeta {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  opacity: 0.55;
+  background:
+    linear-gradient(var(--foreground), var(--foreground)) center / 100% 1px no-repeat,
+    linear-gradient(var(--foreground), var(--foreground)) center / 1px 100% no-repeat;
+}
+
+/* Dot-matrix texture, like graph paper. Background of quiet bands only, never behind body copy. */
+@utility pontos {
+  background-image: radial-gradient(circle, var(--ponto) 1px, transparent 1.2px);
+  background-size: 8px 8px;
 }
 
 /* Section rhythm: the gap between sections is always larger than any gap inside one. */
@@ -291,7 +337,7 @@
   min-width: 3rem;
 }
 
-/* Legacy names kept so existing pages do not break: now a flat field, never a gradient. */
+/* Legacy name kept so existing pages do not break: a flat field, never a gradient. */
 @utility bg-festive {
   background-color: var(--field);
   color: var(--field-foreground);
