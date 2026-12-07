@@ -1,20 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  Calendar,
-  DollarSign,
-  FileText,
-  Package,
-  Plus,
-  Store,
-  Users,
-} from "lucide-react";
-import {
-  AnimatedPillTabs,
-  FloatingBentoCard,
-  MotionSection,
-} from "@/components/motion";
+import { Calendar, DollarSign, FileText, Package, Plus, Store, Users } from "lucide-react";
+import { AnimatedPillTabs, FloatingBentoCard, MotionSection } from "@/components/motion";
 
 export const Route = createFileRoute("/app")({
   component: DecoratorAppPage,
@@ -106,9 +94,7 @@ function DecoratorAppPage() {
               <div className="grid gap-4 md:grid-cols-5">
                 {CRM_STAGES.map((stage) => (
                   <FloatingBentoCard key={stage}>
-                    <div className="font-mono text-xs font-semibold text-[#e11d48]">
-                      {stage}
-                    </div>
+                    <div className="font-mono text-xs font-semibold text-[#e11d48]">{stage}</div>
                     <p className="mt-2 text-xs text-neutral-500">
                       Integrado ao WhatsApp & Orçamentos
                     </p>
@@ -130,7 +116,8 @@ function DecoratorAppPage() {
                   <span className="capitalize">Módulo {activeTab}</span>
                 </div>
                 <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
-                  Operação multi-tenant sincronizada com o banco PostgreSQL e motor de disponibilidade por período.
+                  Operação multi-tenant sincronizada com o banco PostgreSQL e motor de
+                  disponibilidade por período.
                 </p>
               </FloatingBentoCard>
             )}

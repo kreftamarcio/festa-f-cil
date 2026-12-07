@@ -13,11 +13,7 @@ import {
   Wand2,
   X,
 } from "lucide-react";
-import {
-  AnimatedPillTabs,
-  FloatingBentoCard,
-  MotionSection,
-} from "./motion";
+import { AnimatedPillTabs, FloatingBentoCard, MotionSection } from "./motion";
 
 const DEMO_TABS = [
   { id: "cronograma", label: "Cronograma" },
@@ -88,11 +84,7 @@ const PLANS = [
     monthly: 249,
     annual: 199,
     desc: "Multi-unidades, equipe e API dedicada.",
-    features: [
-      "Múltiplas lojas/galpões",
-      "Permissões por colaborador",
-      "Suporte prioritário SLA",
-    ],
+    features: ["Múltiplas lojas/galpões", "Permissões por colaborador", "Suporte prioritário SLA"],
     highlight: false,
   },
 ];
@@ -128,8 +120,7 @@ function buildAiPartyPlan(prompt: string) {
   const decoracao = Math.round(guests * 35 + 450);
   const som = lower.includes("dj") || lower.includes("som") ? 2100 : 1400;
   const total = buffet + decoracao + som;
-  const fmt = (v: number) =>
-    v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const fmt = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
   return {
     guests,
@@ -147,7 +138,7 @@ function buildAiPartyPlan(prompt: string) {
           ],
         },
         null,
-        2
+        2,
       ),
       orcamento: JSON.stringify(
         {
@@ -160,7 +151,7 @@ function buildAiPartyPlan(prompt: string) {
           },
         },
         null,
-        2
+        2,
       ),
       checklist: JSON.stringify(
         [
@@ -169,7 +160,7 @@ function buildAiPartyPlan(prompt: string) {
           { item: "Bloquear acervo de decoração na data", status: "ia_ready" },
         ],
         null,
-        2
+        2,
       ),
     } as Record<string, string>,
   };
@@ -180,10 +171,10 @@ export function FirecrawlFestaLanding() {
   const [billing, setBilling] = useState<"monthly" | "annual">("annual");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [partyPrompt, setPartyPrompt] = useState(
-    "Festa de 30 anos para 60 pessoas com buffet e DJ"
+    "Festa de 30 anos para 60 pessoas com buffet e DJ",
   );
   const [appliedPrompt, setAppliedPrompt] = useState(
-    "Festa de 30 anos para 60 pessoas com buffet e DJ"
+    "Festa de 30 anos para 60 pessoas com buffet e DJ",
   );
   const aiPlan = useMemo(() => buildAiPartyPlan(appliedPrompt), [appliedPrompt]);
 
@@ -204,10 +195,18 @@ export function FirecrawlFestaLanding() {
             Festa Fácil
           </div>
           <nav className="hidden items-center gap-6 text-xs font-medium text-neutral-600 dark:text-neutral-300 md:flex">
-            <a href="#recursos" className="hover:text-[#e11d48]">Recursos</a>
-            <a href="#comparativo" className="hover:text-[#e11d48]">Comparativo</a>
-            <a href="#planos" className="hover:text-[#e11d48]">Planos</a>
-            <a href="#catalogo" className="hover:text-[#e11d48]">Catálogo</a>
+            <a href="#recursos" className="hover:text-[#e11d48]">
+              Recursos
+            </a>
+            <a href="#comparativo" className="hover:text-[#e11d48]">
+              Comparativo
+            </a>
+            <a href="#planos" className="hover:text-[#e11d48]">
+              Planos
+            </a>
+            <a href="#catalogo" className="hover:text-[#e11d48]">
+              Catálogo
+            </a>
           </nav>
           <div className="flex items-center gap-2">
             <span className="hidden items-center gap-1 rounded-md border border-black/10 px-2 py-1 font-mono text-[11px] text-neutral-500 dark:border-white/10 sm:inline-flex">
@@ -238,8 +237,8 @@ export function FirecrawlFestaLanding() {
               </span>
             </h1>
             <p className="mt-4 text-base text-neutral-600 dark:text-neutral-300 sm:text-lg">
-              Orçamentos instantâneos, cronograma inteligente, estoque por período
-              e contratos organizados em um único painel.
+              Orçamentos instantâneos, cronograma inteligente, estoque por período e contratos
+              organizados em um único painel.
             </p>
           </div>
 
@@ -367,16 +366,26 @@ export function FirecrawlFestaLanding() {
               <span className="font-mono text-xs text-red-500">ANTES</span>
               <h3 className="mt-2 text-lg font-semibold">Planilhas & WhatsApp Caótico</h3>
               <ul className="mt-3 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
-                <li className="flex items-center gap-2"><X className="h-4 w-4 text-red-500" /> Peças alugadas duas vezes na mesma data</li>
-                <li className="flex items-center gap-2"><X className="h-4 w-4 text-red-500" /> Orçamentos demorados e sem padrão</li>
+                <li className="flex items-center gap-2">
+                  <X className="h-4 w-4 text-red-500" /> Peças alugadas duas vezes na mesma data
+                </li>
+                <li className="flex items-center gap-2">
+                  <X className="h-4 w-4 text-red-500" /> Orçamentos demorados e sem padrão
+                </li>
               </ul>
             </FloatingBentoCard>
             <FloatingBentoCard className="border-emerald-500/30">
               <span className="font-mono text-xs text-emerald-500">FESTA FÁCIL</span>
               <h3 className="mt-2 text-lg font-semibold">Painel Único Automatizado</h3>
               <ul className="mt-3 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-500" /> Bloqueio automático de estoque por período</li>
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-500" /> Proposta e contrato prontos em segundos</li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500" /> Bloqueio automático de estoque por
+                  período
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-emerald-500" /> Proposta e contrato prontos em
+                  segundos
+                </li>
               </ul>
             </FloatingBentoCard>
           </div>
@@ -388,9 +397,7 @@ export function FirecrawlFestaLanding() {
           delay={0.05}
         >
           <div id="planos" className="text-center">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">
-              Planos transparentes
-            </h2>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">Planos transparentes</h2>
             <div className="mt-4 inline-flex justify-center">
               <AnimatedPillTabs
                 tabs={[
@@ -410,11 +417,7 @@ export function FirecrawlFestaLanding() {
               return (
                 <FloatingBentoCard
                   key={plan.name}
-                  className={
-                    plan.highlight
-                      ? "border-[#e11d48]/50 ring-1 ring-[#e11d48]/30"
-                      : ""
-                  }
+                  className={plan.highlight ? "border-[#e11d48]/50 ring-1 ring-[#e11d48]/30" : ""}
                 >
                   <h3 className="text-lg font-semibold">{plan.name}</h3>
                   <p className="mt-1 text-xs text-neutral-500">{plan.desc}</p>
@@ -459,9 +462,7 @@ export function FirecrawlFestaLanding() {
                   >
                     {item.q}
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
+                      className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
                     />
                   </button>
                   {isOpen && (

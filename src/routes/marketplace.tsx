@@ -17,12 +17,54 @@ const CATEGORIES = [
 ];
 
 const MOCK_CATALOG = [
-  { id: "1", title: "Kit Safari Completo (Painel + 3 Cilindros + Boleiras)", category: "Pegue e Monte", price: 157, rating: 4.9, freePickup: true },
-  { id: "2", title: "Arco Desconstruído 120 Balões Orgânicos", category: "Balões", price: 220, rating: 4.8, freePickup: false },
-  { id: "3", title: "Trio Cilindros MDF + Capas Temáticas", category: "Cilindros", price: 95, rating: 4.9, freePickup: true },
-  { id: "4", title: "Painel Redondo 2m Estrutura Metálica", category: "Painéis & Capas", price: 85, rating: 4.7, freePickup: true },
-  { id: "5", title: "Mesa Cavalete Industrial Madeira + Ferro", category: "Mobiliário", price: 140, rating: 4.9, freePickup: false },
-  { id: "6", title: "Kit 15 Anos Neon Luxo Completo", category: "Pegue e Monte", price: 320, rating: 5.0, freePickup: true },
+  {
+    id: "1",
+    title: "Kit Safari Completo (Painel + 3 Cilindros + Boleiras)",
+    category: "Pegue e Monte",
+    price: 157,
+    rating: 4.9,
+    freePickup: true,
+  },
+  {
+    id: "2",
+    title: "Arco Desconstruído 120 Balões Orgânicos",
+    category: "Balões",
+    price: 220,
+    rating: 4.8,
+    freePickup: false,
+  },
+  {
+    id: "3",
+    title: "Trio Cilindros MDF + Capas Temáticas",
+    category: "Cilindros",
+    price: 95,
+    rating: 4.9,
+    freePickup: true,
+  },
+  {
+    id: "4",
+    title: "Painel Redondo 2m Estrutura Metálica",
+    category: "Painéis & Capas",
+    price: 85,
+    rating: 4.7,
+    freePickup: true,
+  },
+  {
+    id: "5",
+    title: "Mesa Cavalete Industrial Madeira + Ferro",
+    category: "Mobiliário",
+    price: 140,
+    rating: 4.9,
+    freePickup: false,
+  },
+  {
+    id: "6",
+    title: "Kit 15 Anos Neon Luxo Completo",
+    category: "Pegue e Monte",
+    price: 320,
+    rating: 5.0,
+    freePickup: true,
+  },
 ];
 
 function MarketplacePage() {
@@ -36,9 +78,9 @@ function MarketplacePage() {
         (item) =>
           (selectedCat === "Todos" || item.category === selectedCat) &&
           item.price <= maxPrice &&
-          item.title.toLowerCase().includes(query.toLowerCase())
+          item.title.toLowerCase().includes(query.toLowerCase()),
       ),
-    [query, selectedCat, maxPrice]
+    [query, selectedCat, maxPrice],
   );
 
   return (
@@ -108,12 +150,8 @@ function MarketplacePage() {
             {filtered.map((item) => (
               <FloatingBentoCard key={item.id} className="flex flex-col justify-between">
                 <div>
-                  <span className="font-mono text-[11px] text-[#e11d48]">
-                    {item.category}
-                  </span>
-                  <h3 className="mt-1 text-sm font-semibold leading-snug">
-                    {item.title}
-                  </h3>
+                  <span className="font-mono text-[11px] text-[#e11d48]">{item.category}</span>
+                  <h3 className="mt-1 text-sm font-semibold leading-snug">{item.title}</h3>
                 </div>
                 <div className="mt-4 space-y-2">
                   <div className="font-mono text-2xl font-bold tabular-nums">
