@@ -121,11 +121,7 @@ export interface EstoqueDoSabado {
 export function proximosSabados(agora: Date, quantos: number): SabadoDemo[] {
   // Campos UTC desta data equivalem ao relógio de parede de São Paulo.
   const relogio = new Date(agora.getTime() - SAO_PAULO_OFFSET_MS);
-  const meiaNoite = Date.UTC(
-    relogio.getUTCFullYear(),
-    relogio.getUTCMonth(),
-    relogio.getUTCDate(),
-  );
+  const meiaNoite = Date.UTC(relogio.getUTCFullYear(), relogio.getUTCMonth(), relogio.getUTCDate());
   const ateSabado = (6 - relogio.getUTCDay() + 7) % 7 || 7;
 
   const lista: SabadoDemo[] = [];

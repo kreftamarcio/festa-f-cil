@@ -83,9 +83,7 @@ describe("Estoque do sábado da home (motor real de src/lib/domain)", () => {
     const estoque = estoqueDoSabado({ sabado: segundo, reservas, pedido: PEDIDO_INICIAL });
 
     expect(estoque.check.ok).toBe(false);
-    expect(
-      estoque.check.conflicts.map((c) => [c.itemId, c.requiredQty - c.availableQty]),
-    ).toEqual([
+    expect(estoque.check.conflicts.map((c) => [c.itemId, c.requiredQty - c.availableQty])).toEqual([
       ["painel", 1],
       ["cilindros", 1],
       ["boleira", 1],

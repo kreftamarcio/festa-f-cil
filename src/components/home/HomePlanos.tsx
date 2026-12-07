@@ -82,8 +82,8 @@ export function HomePlanos() {
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border px-4 py-6 md:px-8">
         <p className="max-w-xl text-base text-muted-foreground">
-          A assinatura online ainda não abriu nesta página. Enquanto isso, o estoque de
-          demonstração está liberado.
+          A assinatura online ainda não abriu nesta página. Enquanto isso, o estoque de demonstração
+          está liberado.
         </p>
         <a
           href="#estoque"

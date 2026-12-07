@@ -270,10 +270,7 @@ export function EstoqueAoVivo() {
               na sua festa
             </li>
             <li className="flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="h-3 w-3 rounded-md border border-input bg-card"
-              />
+              <span aria-hidden="true" className="h-3 w-3 rounded-md border border-input bg-card" />
               livre
             </li>
           </ul>

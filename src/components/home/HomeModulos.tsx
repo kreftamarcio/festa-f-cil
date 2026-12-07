@@ -231,10 +231,7 @@ function Financeiro() {
       <p className="rotulo mt-2">{recebidoPct}% recebido</p>
       <ul className="mt-4 text-base text-foreground">
         {RESERVAS_DO_MES.map((reserva) => (
-          <li
-            key={reserva.nome}
-            className="flex justify-between gap-3 border-b border-border py-2"
-          >
+          <li key={reserva.nome} className="flex justify-between gap-3 border-b border-border py-2">
             <span>{reserva.nome}</span>
             <span className="tabular font-mono">{formatCentsBRL(reserva.cents)}</span>
           </li>
