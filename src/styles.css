@@ -105,7 +105,10 @@
   --primary: oklch(0.2 0.03 262);
   --primary-foreground: oklch(0.985 0.004 250);
 
-  /* Papel-sombra: hover, pressed and quiet surfaces. Never put avaria text on it (4.28:1). */
+  /*
+   * Papel-sombra: hover, pressed and quiet surfaces. It is the darkest light surface, so every
+   * text colour is checked against it: avaria 4.87:1, caneta 4.92:1, livre 4.57:1 (all AA).
+   */
   --secondary: oklch(0.925 0.006 250);
   --secondary-foreground: oklch(0.2 0.03 262);
   --muted: oklch(0.925 0.006 250);
@@ -120,7 +123,7 @@
   /* Data and status only, always next to text and an icon. */
   --caneta: oklch(0.5 0.17 258);
   --livre: oklch(0.5 0.1 160);
-  --destructive: oklch(0.55 0.19 27);
+  --destructive: oklch(0.52 0.19 27);
   --destructive-foreground: oklch(0.985 0.004 250);
 
   /* Fio groups sections (decoration, 1px). --input meets 3:1 on chao and painel for controls. */
@@ -133,7 +136,7 @@
   --chart-1: oklch(0.5 0.17 258);
   --chart-2: oklch(0.87 0.17 92);
   --chart-3: oklch(0.2 0.03 262);
-  --chart-4: oklch(0.55 0.19 27);
+  --chart-4: oklch(0.52 0.19 27);
   --chart-5: oklch(0.5 0.1 160);
 
   --sidebar: oklch(0.955 0.004 250);

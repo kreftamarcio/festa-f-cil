@@ -13,7 +13,7 @@ colors:
   balao: "oklch(87% 0.17 92)"            # field: o único acento
   caneta: "oklch(50% 0.17 258)"          # dado: reservado
   livre: "oklch(50% 0.1 160)"            # status: livre
-  avaria: "oklch(55% 0.19 27)"           # destructive: conflito, erro, avaria
+  avaria: "oklch(52% 0.19 27)"           # destructive: conflito, erro, avaria
   fio: "oklch(20% 0.03 262 / 12%)"       # border: fio de 1px da grade
   borda-campo: "oklch(60% 0.015 255)"    # input (3:1 não textual)
 dark:
@@ -103,6 +103,8 @@ Referência de estrutura: firecrawl.dev (grade de fios, rótulos mono, produto n
 
 **Regra do Branco.** `painel` (`bg-card`) é branco puro e só aparece dentro da moldura e em painéis. O chão da página é `chao` (`bg-background`).
 
+**Regra da Superfície Mais Escura.** `papel-sombra` (`bg-secondary`, `bg-muted`, `bg-accent`) é a superfície clara mais escura do sistema. Toda cor de texto nova é conferida contra ela antes de entrar: se passa ali, passa no chão e no painel.
+
 ### Recibo de contraste (calculado em OKLCH para sRGB linear, WCAG 2.x)
 
 | Par | Contraste | Veredito |
@@ -118,12 +120,14 @@ Referência de estrutura: firecrawl.dev (grade de fios, rótulos mono, produto n
 | tinta-suave sobre balão | 5,46:1 | AA |
 | livre sobre painel | 5,70:1 | AA |
 | livre sobre chão | 5,00:1 | AA |
-| avaria sobre painel | 5,34:1 | AA |
-| avaria sobre chão | 4,69:1 | AA |
-| avaria sobre papel-sombra | 4,28:1 | **proibido** |
-| papel sobre avaria | 5,12:1 | AA |
+| livre sobre papel-sombra | 4,57:1 | AA |
+| avaria sobre painel | 6,08:1 | AA |
+| avaria sobre chão | 5,33:1 | AA |
+| avaria sobre papel-sombra | 4,87:1 | AA |
+| papel sobre avaria | 5,82:1 | AA |
 | caneta sobre painel | 6,14:1 | AA |
 | caneta sobre chão | 5,38:1 | AA |
+| caneta sobre papel-sombra | 4,92:1 | AA |
 | borda-campo sobre chão | 3,46:1 | AA (1.4.11) |
 | borda-campo sobre painel | 3,94:1 | AA (1.4.11) |
 | balão sobre painel | 1,48:1 | **nunca como único sinal** |
@@ -135,10 +139,13 @@ Referência de estrutura: firecrawl.dev (grade de fios, rótulos mono, produto n
 | escuro: chão sobre tinta (botão reto) | 16,45:1 | AAA |
 | escuro: livre sobre painel | 7,48:1 | AAA |
 | escuro: avaria sobre painel | 5,75:1 | AA |
+| escuro: avaria sobre papel-sombra | 5,10:1 | AA |
 | escuro: caneta sobre painel | 6,15:1 | AA |
 | escuro: borda-campo sobre painel | 4,18:1 | AA (1.4.11) |
 
 Todos os tokens estão dentro do gamut sRGB.
+
+A `avaria` começou a v2 em 55% de luminosidade e ficava em 4,28:1 sobre papel-sombra, abaixo do AA. A revisão do PR apontou o selo "Conflito bloqueado" do `WeekendAvailabilityDemo` nesse par, e o token desceu para 52%.
 
 ## Tipografia
 
@@ -198,6 +205,7 @@ Todos os tokens estão dentro do gamut sRGB.
 - Ler toda cor, fonte, raio e sombra dos tokens. Nunca digitar oklch ou hex solto num componente.
 - Usar foto real do produto (Shopify) grande e quadrada.
 - Testar cada tela em 390px, 768px e 1440px, com teclado e com leitor de tela.
+- Conferir toda cor de texto nova contra `papel-sombra` antes de registrar o token.
 
 ### Não faça
 - Gradiente, brilho, vidro com desfoque, confete decorativo, emoji como ícone.
@@ -205,7 +213,6 @@ Todos os tokens estão dentro do gamut sRGB.
 - Card flutuante com sombra e grade de cards idênticos com ícone em cima.
 - Mono em parágrafo, em caixa alta ou abaixo de 14px.
 - Segundo acento: rosa, violeta, ciano ou verde como cor de marca.
-- Texto de avaria sobre papel-sombra (4,28:1).
 - Amarelo como único sinal de seleção.
 
 ## O que mudou da v1 para a v2
@@ -215,6 +222,7 @@ Todos os tokens estão dentro do gamut sRGB.
 | Ação | verde muro-inglês (`primary`) | tinta (`primary`) no botão reto, balão (`field`) na ação principal |
 | Balão | campo de cor de uma seção inteira | acento: data escolhida e ação principal |
 | Verde | cor de ação | só status "livre" (`livre`) |
+| Avaria | 55% de luminosidade | 52%, para passar AA também sobre papel-sombra |
 | Fundo | papel 98,5% | chão 95,5%, com branco puro nos painéis |
 | Separação | degrau de tom, sem fio fino | fio de 1px e cruzeta, dentro de uma moldura |
 | Títulos | Bricolage Grotesque 700 | Aleo 300 |
