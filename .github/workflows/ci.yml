@@ -47,12 +47,19 @@ jobs:
       - name: Install dependencies (repara bun.lock fora de sincronia)
         run: bun install
 
+      # O gerador do TanStack Router roda dentro do build do Vite e regrava
+      # src/routeTree.gen.ts. Sem isto, uma rota adicionada sem rodar o dev server
+      # (caso de /admin, /app, /marketplace e /sitemap) reprova o typecheck com TS2345.
+      # O "|| true" evita esconder o relatorio: se o build quebrar, o quality-gate reporta.
+      - name: Regenerate route tree (TanStack Router)
+        run: bun run build || true
+
       - name: Format (Prettier) and fix (ESLint)
         run: |
           bunx prettier --write "src/**/*.{ts,tsx}" "*.{js,ts}"
           bunx eslint . --fix || true
 
-      - name: Commit formatting and lockfile fixes
+      - name: Commit formatting, lockfile and route tree fixes
         env:
           HEAD_REF: ${{ github.head_ref }}
         run: |
@@ -63,7 +70,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -u
-          git commit -m "chore: autofix prettier/eslint/bun.lock"
+          git commit -m "chore: autofix prettier/eslint/bun.lock/routeTree"
           git push origin "HEAD:refs/heads/${HEAD_REF}"
 
   quality-gate:
