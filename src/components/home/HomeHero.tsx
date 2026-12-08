@@ -43,7 +43,7 @@ export function HomeHero() {
           <p className="rotulo absolute bottom-4 left-4">Balão, 1 un. · livre</p>
         </div>
       </div>
-      <div id="estoque" className="relative scroll-mt-16 border-t border-border">
+      <div id="estoque" className="relative border-t border-border">
         <Cruzetas />
         <EstoqueAoVivo />
       </div>

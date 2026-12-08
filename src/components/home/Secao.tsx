@@ -24,7 +24,7 @@ export function Secao({ id, numero, rotulo, titulo, children }: SecaoProps) {
     <section
       id={id}
       aria-labelledby={`${id}-titulo`}
-      className="relative scroll-mt-16 border-t border-border"
+      className="relative border-t border-border"
     >
       <Cruzetas />
       <header className="px-4 pb-8 pt-12 md:px-8 md:pt-16">
