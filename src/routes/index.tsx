@@ -112,7 +112,7 @@ function Index() {
                       <li key={link.href}>
                         <a
                           href={link.href}
-                          className="inline-flex min-h-12 items-center underline-offset-4 hover:underline"
+                          className="extend-touch-target inline-flex min-h-12 items-center underline-offset-4 hover:underline"
                         >
                           {link.nome}
                         </a>

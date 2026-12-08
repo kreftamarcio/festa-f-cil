@@ -23,11 +23,14 @@ export function Secao({ id, numero, rotulo, titulo, children }: SecaoProps) {
   return (
     <section id={id} aria-labelledby={`${id}-titulo`} className="relative border-t border-border">
       <Cruzetas />
-      <header className="px-4 pb-8 pt-12 md:px-8 md:pt-16">
+      <header className="px-4 pb-8 pt-12 sm:pt-16 md:px-8 lg:pt-20">
         <p className="rotulo">
           [ {numero} / 06 ] <span className="text-foreground">{rotulo}</span>
         </p>
-        <h2 id={`${id}-titulo`} className="type-title mt-3 max-w-3xl text-foreground">
+        <h2
+          id={`${id}-titulo`}
+          className="type-title mt-3 max-w-3xl text-balance text-foreground"
+        >
           {titulo}
         </h2>
       </header>

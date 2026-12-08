@@ -15,7 +15,7 @@ const COBRANCAS: ReadonlyArray<{ id: Cobranca; nome: string }> = [
   { id: "anual", nome: "Anual" },
 ];
 
-/** Planos com preço na página. O botão de assinar entra no PR 3, junto com o checkout. */
+/** Planos com preço na página. O checkout online entra no PR 3, após definir cobrança e teste. */
 export function HomePlanos() {
   const [cobranca, setCobranca] = useState<Cobranca>("mensal");
 
@@ -31,7 +31,7 @@ export function HomePlanos() {
                 type="button"
                 aria-pressed={ativa}
                 onClick={() => setCobranca(opcao.id)}
-                className={`touch-target inline-flex items-center gap-2 px-5 text-base ${ativa ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"}`}
+                className={`touch-target extend-touch-target inline-flex items-center gap-2 px-5 text-base transition-colors duration-150 ${ativa ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary"}`}
               >
                 {ativa ? <Check className="h-4 w-4" aria-hidden="true" /> : null}
                 {opcao.nome}
@@ -46,12 +46,17 @@ export function HomePlanos() {
           const plano = STRIPE_PLANS[codigo];
           const texto = TEXTO_DOS_PLANOS[codigo];
           const desconto = descontoAnualPct(codigo);
+          const indicado = Boolean(texto.indicado);
+
           return (
             <li
               key={codigo}
-              className="flex flex-col border-b border-border p-4 last:border-b-0 md:border-b-0 md:border-r md:p-8 md:last:border-r-0"
+              className={`flex flex-col border-b border-border p-4 last:border-b-0 md:border-b-0 md:border-r md:p-8 md:last:border-r-0 ${indicado ? "border-t-2 border-t-foreground md:border-t-2" : ""}`}
             >
-              <h3 className="text-xl font-normal text-foreground">{plano.name}</h3>
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-xl font-normal text-foreground">{plano.name}</h3>
+                {indicado ? <span className="rotulo text-foreground">Mais escolhido</span> : null}
+              </div>
               <p className="mt-1 text-base text-muted-foreground md:min-h-14">{texto.resumo}</p>
               <p className="mt-6 flex items-baseline gap-2 text-foreground">
                 <span className="rotulo">R$</span>
@@ -75,6 +80,16 @@ export function HomePlanos() {
                   </li>
                 ))}
               </ul>
+
+              <div className="mt-auto pt-8">
+                <a
+                  href="#estoque"
+                  className={`touch-target extend-touch-target inline-flex w-full items-center justify-center rounded-md px-5 text-base transition-colors duration-150 ${indicado ? "border border-foreground bg-field text-field-foreground hover:opacity-90" : "border border-foreground text-foreground hover:bg-secondary"}`}
+                >
+                  Testar no estoque
+                </a>
+                <p className="mt-3 text-sm text-muted-foreground">{texto.paraQuem}</p>
+              </div>
             </li>
           );
         })}
@@ -82,12 +97,12 @@ export function HomePlanos() {
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border px-4 py-6 md:px-8">
         <p className="max-w-xl text-base text-muted-foreground">
-          A assinatura online ainda não abriu nesta página. Enquanto isso, o estoque de demonstração
-          está liberado.
+          A assinatura online abre na próxima etapa. Enquanto isso, o estoque de demonstração está
+          liberado sem cadastro.
         </p>
         <a
           href="#estoque"
-          className="touch-target inline-flex items-center justify-center rounded-md border border-foreground px-5 text-base text-foreground hover:bg-secondary"
+          className="touch-target extend-touch-target inline-flex items-center justify-center rounded-md border border-foreground px-5 text-base text-foreground transition-colors duration-150 hover:bg-secondary"
         >
           Testar um sábado
         </a>

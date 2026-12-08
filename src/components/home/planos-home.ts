@@ -16,14 +16,25 @@ export const ORDEM_DOS_PLANOS: ReadonlyArray<CodigoDoPlano> = [
 ];
 
 export const TEXTO_DOS_PLANOS: Readonly<
-  Record<CodigoDoPlano, { resumo: string; itens: ReadonlyArray<string> }>
+  Record<
+    CodigoDoPlano,
+    {
+      resumo: string;
+      paraQuem: string;
+      indicado?: boolean;
+      itens: ReadonlyArray<string>;
+    }
+  >
 > = {
   starter: {
     resumo: "Para quem está começando no Pegue e Monte.",
+    paraQuem: "Para operações com até 25 festas por mês.",
     itens: ["Até 25 eventos por mês", "Catálogo digital", "Checklist automático"],
   },
   pro_studio: {
     resumo: "Operação completa, com estoque por período e contratos.",
+    paraQuem: "Para agendas cheias todo sábado, sem risco de conflito.",
+    indicado: true,
     itens: [
       "Eventos ilimitados",
       "Estoque por data sem conflito",
@@ -33,6 +44,7 @@ export const TEXTO_DOS_PLANOS: Readonly<
   },
   enterprise: {
     resumo: "Várias unidades, equipe e API dedicada.",
+    paraQuem: "Para redes com equipe de galpão e mais de uma unidade.",
     itens: ["Múltiplas lojas e galpões", "Permissões por colaborador", "Suporte prioritário"],
   },
 };

@@ -45,7 +45,7 @@ function Celulas({ linha }: { linha: LinhaEstoque }) {
       {tipos.map((tipo, i) => (
         <span
           key={i}
-          className={`h-5 w-5 rounded-md border transition-colors duration-200 md:h-6 md:w-6 ${CELULA[tipo]}`}
+          className={`h-5 w-5 rounded-md border transition-colors duration-200 ease-[var(--ease-spring)] md:h-6 md:w-6 ${CELULA[tipo]}`}
         />
       ))}
     </div>
@@ -179,7 +179,7 @@ export function EstoqueAoVivo() {
                 }
               }}
               onClick={() => escolhe(i)}
-              className="relative border-r border-border px-3 py-3 text-left last:border-r-0 hover:bg-secondary md:py-4"
+              className="relative border-r border-border px-3 py-3 text-left transition-colors duration-150 last:border-r-0 hover:bg-secondary md:py-4"
             >
               {ativo ? (
                 <motion.span
@@ -198,7 +198,7 @@ export function EstoqueAoVivo() {
                 <span className="rotulo block text-foreground">{s.mes}</span>
                 <span className="mt-2 block h-1 w-full bg-input">
                   <span
-                    className="block h-1 bg-caneta transition-[width] duration-300"
+                    className="block h-1 bg-caneta transition-[width] duration-250 ease-[var(--ease-spring)]"
                     style={{ width: `${Math.round(ocupacao * 100)}%` }}
                   />
                 </span>
@@ -234,7 +234,7 @@ export function EstoqueAoVivo() {
                 aria-label={`Tirar um: ${linha.item.name}`}
                 disabled={linha.quer === 0}
                 onClick={() => muda(linha.item.id, -1, linha.item.totalQty)}
-                className="touch-target grid place-items-center rounded-md border border-input text-foreground hover:bg-secondary disabled:opacity-40"
+                className="touch-target extend-touch-target grid place-items-center rounded-md border border-input text-foreground transition-colors duration-150 hover:bg-secondary disabled:opacity-40"
               >
                 <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -246,7 +246,7 @@ export function EstoqueAoVivo() {
                 aria-label={`Pôr um: ${linha.item.name}`}
                 disabled={linha.quer >= linha.item.totalQty}
                 onClick={() => muda(linha.item.id, 1, linha.item.totalQty)}
-                className="touch-target grid place-items-center rounded-md border border-input text-foreground hover:bg-secondary disabled:opacity-40"
+                className="touch-target extend-touch-target grid place-items-center rounded-md border border-input text-foreground transition-colors duration-150 hover:bg-secondary disabled:opacity-40"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -319,7 +319,7 @@ export function EstoqueAoVivo() {
             <button
               type="button"
               onClick={() => escolhe(proximoLivre)}
-              className="touch-target inline-flex items-center justify-center gap-2 rounded-md border border-foreground px-5 text-base text-foreground hover:bg-secondary"
+              className="touch-target extend-touch-target inline-flex items-center justify-center gap-2 rounded-md border border-foreground px-5 text-base text-foreground transition-colors duration-150 hover:bg-secondary"
             >
               Ir para {sabadoLivre.dia} {sabadoLivre.mes}, que está livre
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -329,7 +329,7 @@ export function EstoqueAoVivo() {
               type="button"
               disabled={estoque.pecas === 0 || conflitos.length > 0}
               onClick={reserva}
-              className="touch-target rounded-md bg-field px-5 text-base text-field-foreground hover:opacity-90 disabled:opacity-40"
+              className="touch-target extend-touch-target rounded-md border border-foreground bg-field px-5 text-base text-field-foreground transition-opacity duration-150 hover:opacity-90 disabled:opacity-40"
             >
               Reservar sáb {data}
             </button>
