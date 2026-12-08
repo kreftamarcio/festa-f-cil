@@ -5,7 +5,7 @@
 -- IMPORTANTE:
 -- Este arquivo vive em docs/database/ como contrato SQL versionado.
 -- Aplique primeiro docs/database/001_initial_schema.sql e depois este arquivo
--- via chat da Lovable para manter os tipos TypeScript sincronizados.
+-- via Supabase CLI ou SQL Editor.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------

@@ -4,7 +4,7 @@
 --
 -- IMPORTANTE:
 -- Este arquivo vive em docs/database/ como contrato SQL versionado.
--- Aplique via Supabase CLI ou SQL Editor: docs/database/001_initial_schema.sql
+-- Aplique docs/database/001_initial_schema.sql via Supabase CLI ou SQL Editor,
 -- como migration gerenciada no projeto Supabase conectado.
 -- =============================================================================
 
