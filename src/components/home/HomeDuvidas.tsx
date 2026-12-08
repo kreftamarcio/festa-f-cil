@@ -19,12 +19,12 @@ const DUVIDAS = [
   {
     pergunta: "Posso trocar entre mensal e anual ou cancelar quando quiser?",
     resposta:
-      "Sim. Você muda de plano, altera a periodicidade ou cancela direto nas configurações da conta, sem falar com vendedor e podendo exportar seus dados.",
+      "Quando a assinatura online abrir na próxima etapa, você poderá mudar de plano, alternar entre mensal e anual ou cancelar direto na conta, sem falar com vendedor e com exportação dos seus dados.",
   },
   {
     pergunta: "Como os planos acompanham o crescimento do meu acervo?",
     resposta:
-      "Cada plano define o limite mensal de eventos e os módulos liberados. Você começa no plano que cabe na operação de hoje e sobe quando o volume pedir.",
+      "Cada plano define o limite mensal de eventos e os módulos liberados. Quando o faturamento online estiver ativo, você começa no plano que cabe hoje e sobe quando o volume pedir.",
   },
 ] as const;
 

@@ -55,7 +55,7 @@ export function HomePlanos() {
             >
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="text-xl font-normal text-foreground">{plano.name}</h3>
-                {indicado ? <span className="rotulo text-foreground">Mais escolhido</span> : null}
+                {indicado ? <span className="rotulo text-foreground">Plano indicado</span> : null}
               </div>
               <p className="mt-1 text-base text-muted-foreground md:min-h-14">{texto.resumo}</p>
               <p className="mt-6 flex items-baseline gap-2 text-foreground">
@@ -88,7 +88,7 @@ export function HomePlanos() {
                 >
                   Testar no estoque
                 </a>
-                <p className="mt-3 text-sm text-muted-foreground">{texto.paraQuem}</p>
+                <p className="mt-3 text-base text-muted-foreground">{texto.paraQuem}</p>
               </div>
             </li>
           );

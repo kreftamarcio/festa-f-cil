@@ -1,183 +1,234 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, ShieldCheck, Star, Truck } from "lucide-react";
-import { FloatingBentoCard, MotionSection } from "@/components/motion";
+import { Check, Search, Truck } from "lucide-react";
+import { Cruzetas } from "@/components/home/Secao";
+import { formatCentsBRL } from "@/lib/domain";
 
 export const Route = createFileRoute("/marketplace")({
+  head: () => ({
+    meta: [
+      { title: "Vitrine de referência | Festa Fácil" },
+      {
+        name: "description",
+        content: "Catálogo de demonstração com busca e filtros por categoria e preço.",
+      },
+    ],
+  }),
   component: MarketplacePage,
 });
 
-const CATEGORIES = [
+const CATEGORIAS = [
   "Todos",
   "Pegue e Monte",
-  "Painéis & Capas",
+  "Painéis e Capas",
   "Cilindros",
   "Balões",
   "Mobiliário",
-];
+] as const;
 
-const MOCK_CATALOG = [
+const CATALOGO_DEMO = [
   {
-    id: "1",
-    title: "Kit Safari Completo (Painel + 3 Cilindros + Boleiras)",
-    category: "Pegue e Monte",
-    price: 157,
-    rating: 4.9,
-    freePickup: true,
+    id: "kit-safari",
+    titulo: "Kit Safari Completo (Painel + 3 Cilindros + Boleiras)",
+    categoria: "Pegue e Monte",
+    precoCents: 15700,
+    retiradaGratis: true,
   },
   {
-    id: "2",
-    title: "Arco Desconstruído 120 Balões Orgânicos",
-    category: "Balões",
-    price: 220,
-    rating: 4.8,
-    freePickup: false,
+    id: "arco-organico",
+    titulo: "Arco Desconstruído 120 Balões Orgânicos",
+    categoria: "Balões",
+    precoCents: 22000,
+    retiradaGratis: false,
   },
   {
-    id: "3",
-    title: "Trio Cilindros MDF + Capas Temáticas",
-    category: "Cilindros",
-    price: 95,
-    rating: 4.9,
-    freePickup: true,
+    id: "trio-cilindros",
+    titulo: "Trio Cilindros MDF + Capas Temáticas",
+    categoria: "Cilindros",
+    precoCents: 9500,
+    retiradaGratis: true,
   },
   {
-    id: "4",
-    title: "Painel Redondo 2m Estrutura Metálica",
-    category: "Painéis & Capas",
-    price: 85,
-    rating: 4.7,
-    freePickup: true,
+    id: "painel-redondo",
+    titulo: "Painel Redondo 2 m Estrutura Metálica",
+    categoria: "Painéis e Capas",
+    precoCents: 8500,
+    retiradaGratis: true,
   },
   {
-    id: "5",
-    title: "Mesa Cavalete Industrial Madeira + Ferro",
-    category: "Mobiliário",
-    price: 140,
-    rating: 4.9,
-    freePickup: false,
+    id: "mesa-cavalete",
+    titulo: "Mesa Cavalete Industrial Madeira e Ferro",
+    categoria: "Mobiliário",
+    precoCents: 14000,
+    retiradaGratis: false,
   },
   {
-    id: "6",
-    title: "Kit 15 Anos Neon Luxo Completo",
-    category: "Pegue e Monte",
-    price: 320,
-    rating: 5.0,
-    freePickup: true,
+    id: "kit-15-anos",
+    titulo: "Kit 15 Anos Completo com Iluminação",
+    categoria: "Pegue e Monte",
+    precoCents: 32000,
+    retiradaGratis: true,
   },
-];
+] as const;
 
 function MarketplacePage() {
-  const [query, setQuery] = useState("");
-  const [selectedCat, setSelectedCat] = useState("Todos");
-  const [maxPrice, setMaxPrice] = useState(400);
+  const [busca, setBusca] = useState("");
+  const [categoriaAtiva, setCategoriaAtiva] = useState<string>("Todos");
+  const [precoMaximoCents, setPrecoMaximoCents] = useState(40000);
+  const [selecionados, setSelecionados] = useState<string[]>([]);
 
-  const filtered = useMemo(
+  const filtrados = useMemo(
     () =>
-      MOCK_CATALOG.filter(
+      CATALOGO_DEMO.filter(
         (item) =>
-          (selectedCat === "Todos" || item.category === selectedCat) &&
-          item.price <= maxPrice &&
-          item.title.toLowerCase().includes(query.toLowerCase()),
+          (categoriaAtiva === "Todos" || item.categoria === categoriaAtiva) &&
+          item.precoCents <= precoMaximoCents &&
+          item.titulo.toLowerCase().includes(busca.toLowerCase()),
       ),
-    [query, selectedCat, maxPrice],
+    [busca, categoriaAtiva, precoMaximoCents],
   );
 
+  const alternarSelecao = (id: string) => {
+    setSelecionados((atuais) =>
+      atuais.includes(id) ? atuais.filter((item) => item !== id) : [...atuais, id],
+    );
+  };
+
+  const totalSelecionadoCents = CATALOGO_DEMO.filter((item) =>
+    selecionados.includes(item.id),
+  ).reduce((soma, item) => soma + item.precoCents, 0);
+
   return (
-    <main className="min-h-screen bg-[#f5f5f5] px-6 py-8 text-[#111827] dark:bg-[#0b0f17] dark:text-white">
-      <div className="mx-auto max-w-6xl space-y-6">
-        {/* Barra de Busca Estilo Mercado Livre */}
-        <div className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm dark:bg-[#141923] sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-neutral-400" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar kits, painéis, cilindros, temas..."
-              className="w-full rounded-lg border border-black/10 bg-[#f9f9f9] py-2 pl-9 pr-4 text-sm outline-none focus:border-[#e11d48] dark:border-white/10 dark:bg-[#0b0f17]"
+    <main className="px-3 pb-12 md:px-6">
+      <div className="mx-auto max-w-6xl border-x border-b border-border bg-card">
+        <header className="relative px-4 py-10 md:px-8 md:py-12">
+          <Cruzetas />
+          <p className="rotulo">[ Vitrine · Demonstração ] Catálogo público</p>
+          <h1 className="type-title mt-3 max-w-3xl text-balance text-foreground">
+            Kits e peças com preço aberto e filtro direto.
+          </h1>
+          <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+            Catálogo de exemplo para testar busca, categoria e montagem rápida de lista.
+          </p>
+        </header>
+
+        <div className="flex flex-col gap-4 border-y border-border px-4 py-4 md:flex-row md:items-center md:justify-between md:px-8">
+          <label className="relative flex-1">
+            <span className="sr-only">Buscar kits, painéis, cilindros ou temas</span>
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
             />
-          </div>
-          <span className="font-mono text-xs text-neutral-500 tabular-nums">
-            {filtered.length} resultados disponíveis
-          </span>
+            <input
+              type="search"
+              value={busca}
+              onChange={(evento) => setBusca(evento.target.value)}
+              placeholder="Buscar kits, painéis, cilindros ou temas..."
+              className="min-h-12 w-full rounded-md border border-input bg-background py-2 pl-10 pr-4 text-base text-foreground placeholder:text-muted-foreground"
+            />
+          </label>
+          <p role="status" className="rotulo shrink-0 text-foreground">
+            {filtrados.length} itens · {selecionados.length} na lista (
+            {formatCentsBRL(totalSelecionadoCents)})
+          </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-          {/* Sidebar de Filtros Facetados */}
-          <aside className="space-y-5 rounded-xl bg-white p-4 shadow-sm dark:bg-[#141923]">
+        <div className="grid md:grid-cols-[16rem_1fr]">
+          <aside className="border-b border-border p-4 md:border-b-0 md:border-r md:p-6">
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                Categorias
-              </h2>
-              <ul className="mt-2 space-y-1">
-                {CATEGORIES.map((cat) => (
-                  <li key={cat}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCat(cat)}
-                      className={`w-full rounded-md px-2.5 py-1.5 text-left text-xs font-medium ${
-                        selectedCat === cat
-                          ? "bg-[#e11d48] text-white"
-                          : "hover:bg-black/5 dark:hover:bg-white/5"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  </li>
-                ))}
+              <h2 className="rotulo text-foreground">Categorias</h2>
+              <ul className="mt-3 flex flex-wrap gap-2 md:flex-col">
+                {CATEGORIAS.map((categoria) => {
+                  const ativa = categoriaAtiva === categoria;
+                  return (
+                    <li key={categoria}>
+                      <button
+                        type="button"
+                        aria-pressed={ativa}
+                        onClick={() => setCategoriaAtiva(categoria)}
+                        className={`touch-target extend-touch-target inline-flex w-full items-center justify-between rounded-md border px-3 text-left text-base transition-colors duration-150 ${ativa ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:bg-secondary"}`}
+                      >
+                        <span>{categoria}</span>
+                        {ativa ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                Preço máximo: R$ {maxPrice}
+            <div className="mt-8 border-t border-border pt-6">
+              <label className="block text-base text-foreground">
+                <span className="rotulo block text-foreground">
+                  Até {formatCentsBRL(precoMaximoCents)}
+                </span>
+                <input
+                  type="range"
+                  min={5000}
+                  max={40000}
+                  step={1000}
+                  value={precoMaximoCents}
+                  onChange={(evento) => setPrecoMaximoCents(Number(evento.target.value))}
+                  className="mt-3 h-12 w-full accent-foreground"
+                />
               </label>
-              <input
-                type="range"
-                min={50}
-                max={400}
-                step={10}
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="mt-2 w-full accent-[#e11d48]"
-              />
             </div>
           </aside>
 
-          {/* Grid de Produtos */}
-          <MotionSection className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((item) => (
-              <FloatingBentoCard key={item.id} className="flex flex-col justify-between">
-                <div>
-                  <span className="font-mono text-[11px] text-[#e11d48]">{item.category}</span>
-                  <h3 className="mt-1 text-sm font-semibold leading-snug">{item.title}</h3>
-                </div>
-                <div className="mt-4 space-y-2">
-                  <div className="font-mono text-2xl font-bold tabular-nums">
-                    R$ {item.price},00
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-neutral-500">
-                    <span className="inline-flex items-center gap-1 text-emerald-600">
-                      <Truck className="h-3.5 w-3.5" />
-                      {item.freePickup ? "Retirada Grátis" : "Frete Calculado"}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                      {item.rating}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#e11d48] py-2 text-xs font-semibold text-white hover:bg-[#be123c]"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    Reservar na Data
-                  </button>
-                </div>
-              </FloatingBentoCard>
-            ))}
-          </MotionSection>
+          <div>
+            {filtrados.length === 0 ? (
+              <div className="p-6 md:p-8">
+                <p className="text-lg text-foreground">Nenhum item encontrado com esse filtro.</p>
+                <p className="mt-2 text-base text-muted-foreground">
+                  Limpe a busca ou aumente o limite de valor para ver todo o catálogo.
+                </p>
+              </div>
+            ) : (
+              <ul className="grid sm:grid-cols-2 lg:grid-cols-3">
+                {filtrados.map((item) => {
+                  const escolhido = selecionados.includes(item.id);
+                  return (
+                    <li
+                      key={item.id}
+                      className="flex flex-col justify-between border-b border-r border-border p-4 md:p-6"
+                    >
+                      <div>
+                        <p className="rotulo">{item.categoria}</p>
+                        <h3 className="mt-2 font-sans text-lg font-normal text-foreground">
+                          {item.titulo}
+                        </h3>
+                      </div>
+
+                      <div className="mt-6 space-y-4">
+                        <p className="tabular font-mono text-2xl text-foreground">
+                          {formatCentsBRL(item.precoCents)}
+                        </p>
+                        <p className="rotulo flex items-center gap-2 text-livre">
+                          <Truck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          {item.retiradaGratis ? "Retirada grátis no galpão" : "Frete calculado"}
+                        </p>
+                        <button
+                          type="button"
+                          aria-pressed={escolhido}
+                          onClick={() => alternarSelecao(item.id)}
+                          className={`touch-target extend-touch-target inline-flex w-full items-center justify-center gap-2 rounded-md border px-4 text-base transition-colors duration-150 ${escolhido ? "border-foreground bg-field text-field-foreground" : "border-foreground text-foreground hover:bg-secondary"}`}
+                        >
+                          {escolhido ? (
+                            <>
+                              <Check className="h-4 w-4" aria-hidden="true" />
+                              Na lista do orçamento
+                            </>
+                          ) : (
+                            "Adicionar ao orçamento"
+                          )}
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         </div>
       </div>
     </main>

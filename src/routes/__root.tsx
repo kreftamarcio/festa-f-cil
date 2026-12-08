@@ -18,23 +18,26 @@ import { reportClientError } from "../lib/error-reporting";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+    <main className="px-3 py-12 md:px-6">
+      <div className="mx-auto max-w-3xl border border-border bg-card p-6 md:p-12">
+        <p className="rotulo">[ 404 ] Página não encontrada</p>
+        <h1 className="type-title mt-4 text-balance text-foreground">
+          Esta página não existe ou mudou de endereço.
+        </h1>
+        <p className="mt-4 max-w-xl text-base text-muted-foreground">
+          Volte para a página inicial para consultar o estoque de demonstração, os módulos e os
+          planos do Festa Fácil.
         </p>
-        <div className="mt-6">
+        <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="touch-target extend-touch-target inline-flex items-center justify-center rounded-md bg-primary px-6 text-base text-primary-foreground transition-opacity duration-150 hover:opacity-90"
           >
-            Go home
+            Voltar para o início
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -46,49 +49,55 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+    <main className="px-3 py-12 md:px-6">
+      <div className="mx-auto max-w-3xl border border-border bg-card p-6 md:p-12">
+        <p className="rotulo text-destructive">[ Erro ] Falha ao carregar</p>
+        <h1 className="type-title mt-4 text-balance text-foreground">
+          Não deu para abrir esta página agora.
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+        <p className="mt-4 max-w-xl text-base text-muted-foreground">
+          Aconteceu um erro inesperado. Tente recarregar ou volte para a página inicial.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-8 flex flex-wrap gap-3">
           <button
+            type="button"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="touch-target extend-touch-target inline-flex items-center justify-center rounded-md bg-primary px-6 text-base text-primary-foreground transition-opacity duration-150 hover:opacity-90"
           >
-            Try again
+            Tentar de novo
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="touch-target extend-touch-target inline-flex items-center justify-center rounded-md border border-foreground px-6 text-base text-foreground transition-colors duration-150 hover:bg-secondary"
           >
-            Go home
+            Voltar para o início
           </a>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
+    // Each content route, / included, sets its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Festa Fácil" },
-      { name: "description", content: "Loja online de artigos para festas." },
-      { name: "author", content: "Festa Fácil" },
+      {
+        name: "description",
+        content: "Gestão para empresas de decoração, Pegue e Monte e locação de festas.",
+      },
       { property: "og:title", content: "Festa Fácil" },
-      { property: "og:description", content: "Loja online de artigos para festas." },
+      {
+        property: "og:description",
+        content: "Gestão para empresas de decoração, Pegue e Monte e locação de festas.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -101,8 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         // Design system v2 (DESIGN.md): Aleo 300/400 for headings, Atkinson Hyperlegible Next for
-        // text, Atkinson Hyperlegible Mono for short labels and numbers. Aleo 700 stays only while
-        // legacy screens still use font-bold headings: drop it when the last one migrates.
+        // text, Atkinson Hyperlegible Mono for short labels and numbers.
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Aleo:wght@300;400;700&family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;500;700&display=swap",
       },
