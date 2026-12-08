@@ -1,14 +1,14 @@
 # Arquitetura Master — Festa Fácil SaaS
 
-Documento de engenharia que integra o Prompt Master (seções 1 a 35) à stack real do repositório conectado à Lovable.dev (`kreftamarcio/festa-f-cil`).
+Documento de engenharia que integra o Prompt Master (seções 1 a 35) à stack real do repositório `kreftamarcio/festa-f-cil`.
 
 ---
 
-## 1. Stack Real e Alinhamento com a Lovable.dev
+## 1. Stack Real do Repositório
 
 | Camada | Tecnologia Adotada no Repositório | Justificativa Técnica |
 | :--- | :--- | :--- |
-| **Web SSR + Painéis + Vitrine** | TanStack Start + React 19 + Vite 8 + Nitro SSR + TypeScript estrito | Stack nativa do repositório Lovable; preserva sync bidirecional sem quebrar o editor. |
+| **Web SSR + Painéis + Vitrine** | TanStack Start + React 19 + Vite 8 + Nitro SSR + TypeScript estrito | Stack já adotada no repositório, com deploy na Vercel. |
 | **UI & Design System** | Tailwind CSS v4 + Radix/shadcn + `DESIGN.md` (WCAG 2.2 AA) | Tokens semânticos (`papel`, `caneta`, `muro-inglês`, `balão`), Bricolage Grotesque + Atkinson Hyperlegible Next. |
 | **Banco de Dados & Auth** | Supabase (PostgreSQL 15+ com RLS em 100% das tabelas + RPCs `SECURITY DEFINER`) | Multi-tenant nativo, transações ACID, `tstzrange` para disponibilidade e isolamento no servidor. |
 | **Assinaturas & Cobranças** | Asaas (PIX, boleto, cartão, recorrência) + fallback Stripe no mesmo schema | Melhor aderência ao mercado brasileiro de locadoras/decoradoras; webhooks idempotentes. |
@@ -17,7 +17,7 @@ Documento de engenharia que integra o Prompt Master (seções 1 a 35) à stack r
 | **App Mobile (Fase 2)** | React Native com Expo (código próprio consumindo a mesma API/Supabase + QR + FCM/APNs) | Nunca encapsular WebView; validação online obrigatória para reservas e pagamentos. |
 | **Analytics Assíncrono (Fase 3)** | Serviço Python 3.12+ (`asyncio.TaskGroup`, `orjson`, DuckDB + Parquet Zstd) | Relatórios pesados, ROI do acervo e inteligência comercial fora do caminho crítico de checkout. |
 
-> **Regras de ouro do `AGENTS.md`:** nunca reescrever histórico Git publicado, nunca criar migrations manualmente em `supabase/migrations/` (versionar em `docs/database/` e aplicar via Lovable), nunca editar `src/routeTree.gen.ts` manualmente e nunca versionar segredos.
+> **Regras de ouro do `AGENTS.md`:** nunca reescrever histórico Git publicado, nunca criar migrations manualmente em `supabase/migrations/` (versionar em `docs/database/` e aplicar via Supabase CLI ou SQL Editor), nunca editar `src/routeTree.gen.ts` manualmente e nunca versionar segredos.
 
 ---
 

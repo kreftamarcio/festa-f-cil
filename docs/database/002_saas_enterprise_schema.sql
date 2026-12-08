@@ -2,11 +2,10 @@
 -- Festa Facil SaaS - Schema Enterprise v2 (Aditivo sobre 001_initial_schema.sql)
 -- Alvo: Supabase (PostgreSQL 15+)
 --
--- IMPORTANTE (Lovable.dev):
--- Este arquivo vive em docs/database/ para respeitar o AGENTS.md da Lovable
--- (nao criar arquivos manualmente em supabase/migrations/).
+-- IMPORTANTE:
+-- Este arquivo vive em docs/database/ como contrato SQL versionado.
 -- Aplique primeiro docs/database/001_initial_schema.sql e depois este arquivo
--- via chat da Lovable para manter os tipos TypeScript sincronizados.
+-- via Supabase CLI ou SQL Editor.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------

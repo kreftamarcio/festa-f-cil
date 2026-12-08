@@ -40,8 +40,7 @@ jobs:
         with:
           bun-version: latest
 
-      # Sem --frozen-lockfile de proposito: se o package.json mudou sem o bun.lock
-      # (caso do commit ac93981, que adicionou @testing-library/dom so no package-lock.json),
+      # Sem --frozen-lockfile de proposito: se o package.json mudou sem o bun.lock,
       # o Bun regrava o bun.lock aqui e o passo de commit abaixo o envia para a branch do PR.
       # O quality-gate continua usando --frozen-lockfile, entao o portao segue estrito.
       - name: Install dependencies (repara bun.lock fora de sincronia)
@@ -49,7 +48,7 @@ jobs:
 
       # O gerador do TanStack Router roda dentro do build do Vite e regrava
       # src/routeTree.gen.ts. Sem isto, uma rota adicionada sem rodar o dev server
-      # (caso de /admin, /app, /marketplace e /sitemap) reprova o typecheck com TS2345.
+      # reprova o typecheck com TS2345.
       # O "|| true" evita esconder o relatorio: se o build quebrar, o quality-gate reporta.
       - name: Regenerate route tree (TanStack Router)
         run: bun run build || true
@@ -110,7 +109,7 @@ jobs:
         id: secrets
         continue-on-error: true
         run: |
-          PATTERN="(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{35}|whsec_[A-Za-z0-9]{20,}|SUPABASE_SERVICE_ROLE_KEY|LOVABLE_API_KEY)"
+          PATTERN="(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{35}|whsec_[A-Za-z0-9]{20,}|SUPABASE_SERVICE_ROLE_KEY)"
           MATCHES="$(grep -rnoE "${PATTERN}" src/ | cut -d: -f1,2 || true)"
           if [ -n "${MATCHES}" ]; then
             echo "${MATCHES}" > .ci-logs/secrets.log

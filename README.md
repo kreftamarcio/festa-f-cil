@@ -1,24 +1,35 @@
 # Festa Fácil
 
-vamos criar um saas para festas mais quero criar um repositório no github para trabalhar com a ia do brains
+Plataforma por assinatura para empresas de decoração, Pegue e Monte e locação de artigos para festas: estoque por período, orçamento, contrato, romaneio e financeiro.
 
-This project was built with [Lovable](https://lovable.dev).
+## Stack
 
-## Build with Lovable
+- TanStack Start (React 19, Vite 8) com SSR pelo Nitro
+- Tailwind CSS v4 e shadcn, com o design system descrito em `DESIGN.md`
+- Supabase (banco e autenticação), contrato SQL em `docs/database/`
+- Deploy na Vercel, a partir da branch `main`
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/6df0ace3-f80b-476b-b989-4a0106bf6359).
+## Desenvolvimento
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+O projeto usa [Bun](https://bun.sh).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
+
+Outros comandos:
+
+```sh
+bun run lint    # ESLint e Prettier
+bun run test    # Vitest
+bun run build   # build de produção
+```
+
+Copie `.env.example` para `.env` e preencha as variáveis. Segredos de produção ficam nas variáveis de ambiente da Vercel.
+
+## Como contribuir
+
+- Nada vai direto para a `main`: abra um pull request e espere o Quality Gate ficar verde.
+- Leia `AGENTS.md` e `DESIGN.md` antes de mexer em tela.
+- Arquivos gerados (`src/routeTree.gen.ts`, `bun.lock`) não são editados à mão.

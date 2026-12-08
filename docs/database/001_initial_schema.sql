@@ -2,10 +2,9 @@
 -- Festa Facil SaaS - Schema Inicial Multi-Tenant, Assinaturas Pro e Anti-Conflito
 -- Alvo: Supabase (PostgreSQL 15+)
 --
--- IMPORTANTE (Lovable.dev):
--- Este arquivo vive em docs/database/ para respeitar o AGENTS.md da Lovable
--- (nao criar arquivos manualmente em supabase/migrations/).
--- Peca no chat da Lovable para aplicar docs/database/001_initial_schema.sql
+-- IMPORTANTE:
+-- Este arquivo vive em docs/database/ como contrato SQL versionado.
+-- Aplique docs/database/001_initial_schema.sql via Supabase CLI ou SQL Editor,
 -- como migration gerenciada no projeto Supabase conectado.
 -- =============================================================================
 
