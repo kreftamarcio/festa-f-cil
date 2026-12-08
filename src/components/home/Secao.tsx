@@ -27,10 +27,7 @@ export function Secao({ id, numero, rotulo, titulo, children }: SecaoProps) {
         <p className="rotulo">
           [ {numero} / 06 ] <span className="text-foreground">{rotulo}</span>
         </p>
-        <h2
-          id={`${id}-titulo`}
-          className="type-title mt-3 max-w-3xl text-balance text-foreground"
-        >
+        <h2 id={`${id}-titulo`} className="type-title mt-3 max-w-3xl text-balance text-foreground">
           {titulo}
         </h2>
       </header>
