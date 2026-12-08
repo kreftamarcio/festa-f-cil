@@ -37,8 +37,11 @@
 
   /* Motion: only on state change, always with a reduced-motion fallback. */
   --ease-festa: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
   --duration-fast: 120ms;
   --duration-base: 200ms;
+  --duration-spring: 250ms;
   --duration-slow: 320ms;
 
   /* Shape: 2px everywhere, decided once. Photos stay square. */
@@ -52,6 +55,10 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-selection: var(--selection);
+  --color-selection-foreground: var(--selection-foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -92,10 +99,13 @@
 
 :root {
   --radius: 0.125rem;
+  --header-height: 4rem;
 
-  /* Chao (ground), painel (white, panels only) and tinta (ink). */
+  /* Chao (ground), surface (quiet band), painel (white, panels only) and tinta (ink). */
   --background: oklch(0.955 0.004 250);
   --foreground: oklch(0.2 0.03 262);
+  --surface: oklch(0.955 0.004 250);
+  --surface-foreground: oklch(0.2 0.03 262);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.03 262);
   --popover: oklch(1 0 0);
@@ -119,6 +129,8 @@
   /* Balao: the only accent. Chosen date and primary action, always with tinta text (12.20:1). */
   --field: oklch(0.87 0.17 92);
   --field-foreground: oklch(0.2 0.03 262);
+  --selection: var(--field);
+  --selection-foreground: var(--field-foreground);
 
   /* Data and status only, always next to text and an icon. */
   --caneta: oklch(0.5 0.17 258);
@@ -153,6 +165,8 @@
   color-scheme: dark;
   --background: oklch(0.19 0.02 262);
   --foreground: oklch(0.96 0.005 250);
+  --surface: oklch(0.215 0.022 262);
+  --surface-foreground: oklch(0.96 0.005 250);
   --card: oklch(0.24 0.025 262);
   --card-foreground: oklch(0.96 0.005 250);
   --popover: oklch(0.24 0.025 262);
@@ -167,6 +181,8 @@
   --accent-foreground: oklch(0.96 0.005 250);
   --field: oklch(0.87 0.17 92);
   --field-foreground: oklch(0.2 0.03 262);
+  --selection: var(--field);
+  --selection-foreground: var(--field-foreground);
   --caneta: oklch(0.7 0.14 255);
   --livre: oklch(0.74 0.11 160);
   --destructive: oklch(0.7 0.16 27);
@@ -194,10 +210,27 @@
 @layer base {
   * {
     border-color: var(--color-border);
+    scrollbar-width: thin;
+    scrollbar-color: var(--fio) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--fio);
+    border-radius: var(--radius);
   }
 
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: var(--header-height);
   }
 
   body {
@@ -206,6 +239,8 @@
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.55;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -233,6 +268,7 @@
   }
 
   p {
+    line-height: 1.6;
     text-wrap: pretty;
   }
 
@@ -242,14 +278,21 @@
   }
 
   ::selection {
-    background-color: var(--field);
-    color: var(--field-foreground);
+    background-color: var(--selection);
+    color: var(--selection-foreground);
   }
 
   input,
   select,
   textarea {
     border-color: var(--color-input);
+  }
+
+  @media (pointer: coarse) {
+    a:active,
+    button:active {
+      opacity: 0.6;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -326,15 +369,40 @@
   background-size: 8px 8px;
 }
 
-/* Section rhythm: the gap between sections is always larger than any gap inside one. */
+/* Section rhythm: 48px mobile -> 64px tablet -> 96px desktop (aligned with DESIGN.md scale). */
 @utility section-y {
-  padding-block: clamp(4rem, 2.5rem + 7vw, 11rem);
+  padding-block: clamp(3rem, 2rem + 4vw, 6rem);
 }
 
 /* Touch target for the warehouse mode and every primary mobile action (WCAG 2.5.8 plus margin). */
 @utility touch-target {
   min-height: 3rem;
   min-width: 3rem;
+}
+
+/* Invisible +8px hit-area expansion on coarse pointers without altering visual alignment. */
+@utility extend-touch-target {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.5rem;
+    }
+  }
+}
+
+/* Horizontal snap rail on mobile that promotes to a grid at 640px (sm) for chips and filters. */
+@utility chip-rail {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  @media (min-width: 40rem) {
+    display: grid;
+    overflow-x: visible;
+  }
 }
 
 /* Legacy name kept so existing pages do not break: a flat field, never a gradient. */
