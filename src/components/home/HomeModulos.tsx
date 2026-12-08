@@ -108,7 +108,7 @@ function Contrato() {
               strokeLinecap="round"
               initial={semMovimento ? false : { pathLength: 0 }}
               animate={{ pathLength: 1 }}
-              transition={{ duration: 1.2, ease: [0.2, 0, 0, 1] }}
+              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
             />
           ) : null}
         </svg>
@@ -121,7 +121,7 @@ function Contrato() {
           <button
             type="button"
             onClick={() => setAssinado((atual) => !atual)}
-            className="touch-target rounded-md border border-foreground px-4 text-base text-foreground hover:bg-secondary"
+            className="touch-target extend-touch-target rounded-md border border-foreground px-4 text-base text-foreground transition-colors duration-150 hover:bg-secondary"
           >
             {assinado ? "Limpar assinatura" : "Assinar na tela"}
           </button>
@@ -169,13 +169,13 @@ function Romaneio() {
                     atuais.map((valor, k) => (k === i ? (valor + 1) % 3 : valor)),
                   )
                 }
-                className="flex min-h-14 w-full items-center justify-between gap-3 border-b border-border py-2 text-left text-base text-foreground hover:bg-secondary"
+                className="extend-touch-target flex min-h-14 w-full items-center justify-between gap-3 border-b border-border py-2 text-left text-base text-foreground transition-colors duration-150 hover:bg-secondary"
               >
                 <span className={estado === 2 ? "text-muted-foreground line-through" : ""}>
                   {peca}
                 </span>
                 <span
-                  className={`rotulo inline-flex h-9 min-w-28 items-center justify-center gap-1 rounded-md border px-3 ${ESTILO_DA_CARGA[estado] ?? ESTILO_DA_CARGA[0]}`}
+                  className={`rotulo inline-flex h-9 min-w-28 items-center justify-center gap-1 rounded-md border px-3 transition-colors duration-150 ${ESTILO_DA_CARGA[estado] ?? ESTILO_DA_CARGA[0]}`}
                 >
                   {estado === 2 ? <Check className="h-4 w-4" aria-hidden="true" /> : null}
                   {ESTADOS_DA_CARGA[estado] ?? ESTADOS_DA_CARGA[0]}
@@ -268,7 +268,7 @@ const ABAS = [
   },
 ] as const;
 
-/** Abas dos módulos: setas, Home e End trocam de aba; Tab entra na telinha. */
+/** Abas dos módulos: trilho rolável no celular e coluna no desktop; setas, Home e End navegam. */
 export function HomeModulos() {
   const base = useId();
   const [ativa, setAtiva] = useState(0);
@@ -300,7 +300,7 @@ export function HomeModulos() {
       <div
         role="tablist"
         aria-label="Módulos do Festa Fácil"
-        className="flex overflow-x-auto border-b border-border md:block md:border-b-0 md:border-r"
+        className="flex snap-x snap-proximity overflow-x-auto border-b border-border md:block md:overflow-x-visible md:border-b-0 md:border-r"
         onKeyDown={teclaNasAbas}
       >
         {ABAS.map((aba, i) => {
@@ -315,7 +315,7 @@ export function HomeModulos() {
               aria-controls={`${base}-painel-${aba.id}`}
               tabIndex={selecionada ? 0 : -1}
               onClick={() => setAtiva(i)}
-              className={`relative shrink-0 border-r border-border px-4 py-4 text-left last:border-r-0 hover:bg-secondary md:block md:w-full md:border-b md:border-r-0 md:px-8 md:py-5 ${selecionada ? "bg-secondary" : ""}`}
+              className={`extend-touch-target relative min-w-44 shrink-0 snap-start border-r border-border px-4 py-4 text-left transition-colors duration-150 last:border-r-0 hover:bg-secondary md:block md:min-w-0 md:w-full md:border-b md:border-r-0 md:px-8 md:py-5 ${selecionada ? "bg-secondary" : ""}`}
             >
               {selecionada ? (
                 <span

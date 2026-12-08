@@ -4,10 +4,20 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { EstoqueAoVivo } from "@/components/home/EstoqueAoVivo";
 import { HomeDuvidas } from "@/components/home/HomeDuvidas";
+import { HomeHero } from "@/components/home/HomeHero";
 import { HomeModulos } from "@/components/home/HomeModulos";
 import { HomePlanos } from "@/components/home/HomePlanos";
 
 describe("Home v2 (grade de fios)", () => {
+  it("herói: exibe título em escala balanceada e descrição na cor da tinta", () => {
+    render(<HomeHero />);
+
+    const titulo = screen.getByRole("heading", { level: 1 });
+    expect(titulo).toHaveTextContent("Nenhuma peça alugada duas vezes no mesmo sábado.");
+    expect(titulo.className).toContain("text-balance");
+    expect(titulo.className).toContain("text-3xl");
+  });
+
   it("estoque do sábado: trocar de sábado mostra o conflito e oferece a data livre", () => {
     render(<EstoqueAoVivo />);
 
@@ -52,13 +62,17 @@ describe("Home v2 (grade de fios)", () => {
     expect(screen.getByRole("button", { name: "Assinar na tela" })).toBeInTheDocument();
   });
 
-  it("planos: alterna mensal e anual com aria-pressed e preço de STRIPE_PLANS", () => {
+  it("planos: alterna mensal e anual, destaca o indicado e mostra para quem é", () => {
     render(<HomePlanos />);
 
     const mensal = screen.getByRole("button", { name: "Mensal" });
     const anual = screen.getByRole("button", { name: "Anual" });
     expect(mensal).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("49")).toBeInTheDocument();
+    expect(screen.getByText("Mais escolhido")).toBeInTheDocument();
+    expect(
+      screen.getByText("Para agendas cheias todo sábado, sem risco de conflito."),
+    ).toBeInTheDocument();
 
     fireEvent.click(anual);
 
@@ -67,12 +81,17 @@ describe("Home v2 (grade de fios)", () => {
     expect(screen.getByText("39")).toBeInTheDocument();
   });
 
-  it("dúvidas: uma aberta por vez, com aria-expanded", () => {
+  it("dúvidas: cinco perguntas, uma aberta por vez, cobrindo cobrança e cancelamento", () => {
     render(<HomeDuvidas />);
 
     const perguntas = screen.getAllByRole("button");
-    expect(perguntas).toHaveLength(3);
+    expect(perguntas).toHaveLength(5);
     expect(perguntas[0]).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("button", {
+        name: /trocar entre mensal e anual ou cancelar/i,
+      }),
+    ).toBeInTheDocument();
 
     const segunda = perguntas[1];
     if (!segunda) {

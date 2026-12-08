@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 
 const DUVIDAS = [
   {
@@ -16,9 +16,19 @@ const DUVIDAS = [
     pergunta: "Posso trazer meus dados da planilha?",
     resposta: "Sim. Você importa clientes e acervo de uma planilha e mantém o histórico.",
   },
+  {
+    pergunta: "Posso trocar entre mensal e anual ou cancelar quando quiser?",
+    resposta:
+      "Sim. Você muda de plano, altera a periodicidade ou cancela direto nas configurações da conta, sem falar com vendedor e podendo exportar seus dados.",
+  },
+  {
+    pergunta: "Como os planos acompanham o crescimento do meu acervo?",
+    resposta:
+      "Cada plano define o limite mensal de eventos e os módulos liberados. Você começa no plano que cabe na operação de hoje e sobe quando o volume pedir.",
+  },
 ] as const;
 
-/** Dúvidas em sanfona: uma aberta por vez, a primeira já aberta. */
+/** Dúvidas em sanfona: primeira aberta, uma aberta por vez e sinal + / -. */
 export function HomeDuvidas() {
   const base = useId();
   const [aberta, setAberta] = useState(0);
@@ -36,13 +46,14 @@ export function HomeDuvidas() {
                 aria-expanded={estaAberta}
                 aria-controls={`${base}-resposta-${i}`}
                 onClick={() => setAberta(estaAberta ? -1 : i)}
-                className="flex min-h-16 w-full items-center justify-between gap-4 px-4 py-4 text-left text-foreground hover:bg-secondary md:px-8"
+                className="extend-touch-target flex min-h-16 w-full items-center justify-between gap-4 px-4 py-4 text-left text-foreground transition-colors duration-200 hover:bg-secondary md:px-8"
               >
-                {duvida.pergunta}
-                <Plus
-                  className={`h-5 w-5 shrink-0 transition-transform duration-200 ${estaAberta ? "rotate-45" : ""}`}
-                  aria-hidden="true"
-                />
+                <span>{duvida.pergunta}</span>
+                {estaAberta ? (
+                  <Minus className="h-5 w-5 shrink-0 text-foreground" aria-hidden="true" />
+                ) : (
+                  <Plus className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                )}
               </button>
             </h3>
             <div
@@ -51,7 +62,7 @@ export function HomeDuvidas() {
               aria-labelledby={`${base}-pergunta-${i}`}
               hidden={!estaAberta}
             >
-              <p className="max-w-2xl px-4 pb-6 text-base text-muted-foreground md:px-8">
+              <p className="max-w-2xl px-4 pb-6 text-base leading-relaxed text-muted-foreground md:px-8">
                 {duvida.resposta}
               </p>
             </div>

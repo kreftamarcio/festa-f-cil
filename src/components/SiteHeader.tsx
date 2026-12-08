@@ -14,7 +14,7 @@ export function SiteHeader() {
       <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 border-x border-transparent px-4 md:px-8">
         <Link
           to="/"
-          className="touch-target inline-flex items-center gap-2.5 text-lg text-foreground"
+          className="touch-target extend-touch-target inline-flex items-center gap-2.5 text-lg text-foreground"
         >
           <span
             aria-hidden="true"
@@ -32,7 +32,7 @@ export function SiteHeader() {
               key={link.hash}
               to="/"
               hash={link.hash}
-              className="inline-flex min-h-12 items-center text-foreground underline-offset-4 hover:underline"
+              className="extend-touch-target inline-flex min-h-12 items-center text-foreground underline-offset-4 hover:underline"
             >
               {link.nome}
             </Link>
@@ -43,7 +43,7 @@ export function SiteHeader() {
           <Link
             to="/"
             hash="planos"
-            className="touch-target inline-flex items-center justify-center rounded-md bg-primary px-4 text-base text-primary-foreground hover:opacity-90"
+            className="touch-target extend-touch-target inline-flex items-center justify-center rounded-md bg-primary px-4 text-base text-primary-foreground transition-opacity duration-150 hover:opacity-90"
           >
             Ver planos
           </Link>
