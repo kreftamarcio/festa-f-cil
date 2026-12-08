@@ -1,68 +1,74 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { FloatingBentoCard, MotionSection } from "@/components/motion";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Cruzetas } from "@/components/home/Secao";
 
 export const Route = createFileRoute("/sitemap")({
+  head: () => ({
+    meta: [
+      { title: "Mapa de rotas | Festa Fácil" },
+      { name: "description", content: "Rotas publicadas do Festa Fácil." },
+    ],
+  }),
   component: SitemapPage,
 });
 
-const CLUSTERS = [
+const ROTAS_ATIVAS = [
   {
-    title: "Recursos Core",
-    links: [
-      "/recursos/estoque-por-periodo",
-      "/recursos/composicao-de-kits",
-      "/recursos/orcamentos-whatsapp",
-      "/recursos/contratos-digitais-pdf",
-      "/recursos/crm-kanban-decoracao",
-      "/recursos/financeiro-sinal-saldo",
-      "/recursos/loja-virtual-decorador",
-      "/recursos/etiquetas-qr-code",
-    ],
+    to: "/" as const,
+    caminho: "/",
+    titulo: "Página inicial",
+    descricao: "Estoque ao vivo por sábado, módulos interativos, planos e dúvidas.",
   },
   {
-    title: "Segmentos",
-    links: [
-      "/segmentos/pegue-e-monte",
-      "/segmentos/decoradores-personalizados",
-      "/segmentos/decoracao-com-baloes",
-      "/segmentos/locadora-de-mobiliario",
-      "/segmentos/eventos-corporativos",
-      "/segmentos/multi-lojas-e-filiais",
-    ],
+    to: "/app" as const,
+    caminho: "/app",
+    titulo: "App operacional",
+    descricao: "Prévia do painel multi-tenant com agenda, funil e módulos.",
   },
   {
-    title: "Ferramentas & Painéis",
-    links: [
-      "/",
-      "/app",
-      "/admin",
-      "/ferramentas/calculadora-de-preco-pegue-e-monte",
-      "/ferramentas/gerador-de-contrato-locacao-pdf",
-      "/ferramentas/checklist-de-festa-ia",
-    ],
+    to: "/marketplace" as const,
+    caminho: "/marketplace",
+    titulo: "Vitrine de referência",
+    descricao: "Catálogo com busca, categorias, limite de preço e seleção para orçamento.",
   },
-];
+  {
+    to: "/admin" as const,
+    caminho: "/admin",
+    titulo: "Governança da plataforma",
+    descricao: "Visão de arquitetura multi-tenant, centavos e regras de isolamento.",
+  },
+] as const;
 
 function SitemapPage() {
   return (
-    <main className="min-h-screen bg-[#f9f9f9] px-6 py-12 text-[#111827] dark:bg-[#0b0f17] dark:text-white">
-      <div className="mx-auto max-w-6xl space-y-8">
-        <div>
-          <span className="font-mono text-xs text-[#e11d48]">SEO PROGRAMÁTICO</span>
-          <h1 className="text-3xl font-bold tracking-tight">Sitemap Festa Fácil</h1>
-        </div>
-        <MotionSection className="grid gap-5 md:grid-cols-3">
-          {CLUSTERS.map((c) => (
-            <FloatingBentoCard key={c.title}>
-              <h2 className="text-base font-semibold">{c.title}</h2>
-              <ul className="mt-3 space-y-1.5 font-mono text-xs text-neutral-600 dark:text-neutral-300">
-                {c.links.map((l) => (
-                  <li key={l}>{l}</li>
-                ))}
-              </ul>
-            </FloatingBentoCard>
+    <main className="px-3 pb-12 md:px-6">
+      <div className="mx-auto max-w-6xl border-x border-b border-border bg-card">
+        <header className="relative px-4 py-10 md:px-8 md:py-12">
+          <Cruzetas />
+          <p className="rotulo">[ Mapa do site ] Rotas publicadas</p>
+          <h1 className="type-title mt-3 max-w-3xl text-balance text-foreground">
+            Todas as páginas ativas do Festa Fácil.
+          </h1>
+        </header>
+
+        <ul className="grid border-t border-border sm:grid-cols-2">
+          {ROTAS_ATIVAS.map((rota) => (
+            <li
+              key={rota.caminho}
+              className="border-b border-border p-4 last:border-b-0 sm:odd:border-r sm:nth-last-2:border-b-0 md:p-8"
+            >
+              <Link
+                to={rota.to}
+                className="extend-touch-target block underline-offset-4 hover:underline"
+              >
+                <span className="rotulo block">{rota.caminho}</span>
+                <span className="mt-2 block font-display text-2xl font-light text-foreground">
+                  {rota.titulo}
+                </span>
+              </Link>
+              <p className="mt-2 text-base text-muted-foreground">{rota.descricao}</p>
+            </li>
           ))}
-        </MotionSection>
+        </ul>
       </div>
     </main>
   );

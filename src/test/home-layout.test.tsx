@@ -69,7 +69,7 @@ describe("Home v2 (grade de fios)", () => {
     const anual = screen.getByRole("button", { name: "Anual" });
     expect(mensal).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("49")).toBeInTheDocument();
-    expect(screen.getByText("Mais escolhido")).toBeInTheDocument();
+    expect(screen.getByText("Plano indicado")).toBeInTheDocument();
     expect(
       screen.getByText("Para agendas cheias todo sábado, sem risco de conflito."),
     ).toBeInTheDocument();
