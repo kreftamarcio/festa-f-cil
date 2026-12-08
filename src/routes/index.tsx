@@ -1,27 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { fetchProducts } from "@/lib/shopify";
-import { ProductCard } from "@/components/ProductCard";
-import { FirecrawlFestaLanding } from "@/components/FirecrawlFestaLanding";
+import { MotionConfig } from "motion/react";
+import { HomeAntesDepois } from "@/components/home/HomeAntesDepois";
+import { HomeCatalogo } from "@/components/home/HomeCatalogo";
+import { HomeDuvidas } from "@/components/home/HomeDuvidas";
+import { HomeHero } from "@/components/home/HomeHero";
+import { HomeModulos } from "@/components/home/HomeModulos";
+import { HomePlanos } from "@/components/home/HomePlanos";
+import { Cruzetas, Secao } from "@/components/home/Secao";
 
-const productsQuery = queryOptions({
-  queryKey: ["products"],
-  queryFn: () => fetchProducts(24),
-});
+const TITULO = "Festa Fácil: gestão para decoração, Pegue e Monte e locação de festas";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Festa Fácil — Plataforma SaaS para Decoração e Locação de Festas" },
+      { title: TITULO },
       {
         name: "description",
         content:
           "Gerencie decorações, reservas, clientes, estoque por período, contratos e financeiro em um único lugar.",
       },
-      {
-        property: "og:title",
-        content: "Festa Fácil — Plataforma SaaS para Decoração e Locação de Festas",
-      },
+      { property: "og:title", content: TITULO },
       {
         property: "og:description",
         content:
@@ -31,75 +29,102 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
   component: Index,
 });
 
+const RODAPE = [
+  { href: "#estoque", nome: "Estoque do sábado" },
+  { href: "#modulos", nome: "Módulos" },
+  { href: "#planos", nome: "Planos" },
+  { href: "#vitrine", nome: "Vitrine" },
+  { href: "#duvidas", nome: "Dúvidas" },
+] as const;
+
 function Index() {
-  const { data: products } = useSuspenseQuery(productsQuery);
-
   return (
-    <main>
-      <FirecrawlFestaLanding />
+    <MotionConfig reducedMotion="user">
+      <div className="px-3 pb-12 md:px-6">
+        <div className="mx-auto max-w-6xl border-x border-b border-border bg-card">
+          <main>
+            <HomeHero />
 
-      <section id="catalogo" className="bg-background section-y">
-        <div className="mx-auto max-w-6xl px-4 md:px-8">
-          <h2 className="type-title text-foreground">Catálogo conectado</h2>
-          <p className="type-lead mt-3 max-w-2xl text-muted-foreground">
-            Demonstração de vitrine integrada com itens reais cadastrados na loja conectada.
-          </p>
-
-          {products.length === 0 ? (
-            <div className="mt-8 rounded-md border border-dashed border-input bg-secondary p-10 text-left">
-              <p className="font-display text-xl font-semibold text-foreground">
-                Nenhum item publicado na vitrine ainda
-              </p>
-              <p className="mt-2 max-w-xl text-base text-muted-foreground">
-                Conecte o catálogo da loja ou aplique os schemas do Supabase para exibir seus kits e
-                peças com disponibilidade ao vivo por data da festa.
-              </p>
-            </div>
-          ) : (
-            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((p) => (
-                <ProductCard key={p.node.id} product={p} />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      <footer className="border-t border-border bg-secondary py-14">
-        <div className="mx-auto max-w-6xl px-4 md:px-8">
-          <p className="type-display text-foreground">Festa Fácil</p>
-          <div className="mt-8 flex flex-col gap-6 border-t border-border pt-6 md:flex-row md:items-center md:justify-between">
-            <p className="max-w-xl text-sm text-muted-foreground">
-              Plataforma SaaS para empresas de decoração, Pegue e Monte, balões e locação de
-              mobiliário para eventos.
-            </p>
-            <nav
-              aria-label="Links do rodapé"
-              className="flex flex-wrap gap-6 text-sm text-foreground"
+            <Secao
+              id="modulos"
+              numero="02"
+              rotulo="Módulos"
+              titulo="Do primeiro áudio à devolução, na mesma reserva."
             >
-              <a href="#dores" className="hover:text-primary">
-                Por que usar
-              </a>
-              <a href="#modulos" className="hover:text-primary">
-                Funcionalidades
-              </a>
-              <a href="#planos" className="hover:text-primary">
-                Planos
-              </a>
-              <a href="#faq" className="hover:text-primary">
-                Dúvidas
-              </a>
-              <a href="#catalogo" className="hover:text-primary">
-                Catálogo
-              </a>
-            </nav>
-          </div>
+              <div className="border-t border-border">
+                <HomeModulos />
+              </div>
+            </Secao>
+
+            <Secao
+              id="antes-e-depois"
+              numero="03"
+              rotulo="Antes e depois"
+              titulo="O que muda na segunda-feira."
+            >
+              <HomeAntesDepois />
+            </Secao>
+
+            <Secao
+              id="planos"
+              numero="04"
+              rotulo="Planos"
+              titulo="Preço na página, sem falar com vendedor."
+            >
+              <HomePlanos />
+            </Secao>
+
+            <Secao
+              id="vitrine"
+              numero="05"
+              rotulo="Vitrine"
+              titulo="A loja pública, com os itens da loja conectada."
+            >
+              <HomeCatalogo />
+            </Secao>
+
+            <Secao
+              id="duvidas"
+              numero="06"
+              rotulo="Dúvidas"
+              titulo="O que perguntam antes de trocar a planilha."
+            >
+              <HomeDuvidas />
+            </Secao>
+          </main>
+
+          <footer className="relative border-t border-border">
+            <Cruzetas />
+            <div aria-hidden="true" className="pontos h-16 border-b border-border" />
+            <div className="px-4 py-10 md:px-8">
+              <p className="type-display text-foreground">Festa Fácil</p>
+              <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+                <p className="max-w-xl text-base text-muted-foreground">
+                  Plataforma para empresas de decoração, Pegue e Monte, balões e locação de
+                  mobiliário para eventos.
+                </p>
+                <nav aria-label="Links do rodapé">
+                  <ul className="flex flex-wrap gap-x-6 gap-y-2 text-base text-foreground">
+                    {RODAPE.map((link) => (
+                      <li key={link.href}>
+                        <a
+                          href={link.href}
+                          className="inline-flex min-h-12 items-center underline-offset-4 hover:underline"
+                        >
+                          {link.nome}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          </footer>
         </div>
-      </footer>
-    </main>
+      </div>
+    </MotionConfig>
   );
 }
