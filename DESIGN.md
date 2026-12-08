@@ -1,16 +1,16 @@
 ---
 name: Festa Fácil
-version: 2.0.0
+version: 2.1.0
 description: Papel, caneta e balão sobre uma grade de fios. Chão de papel, branco só no painel, tinta no texto e no botão reto, amarelo-balão como único acento.
 source_of_truth: src/styles.css
 colors:
-  chao: "oklch(95.5% 0.004 250)"         # background: o chão da página
+  chao: "oklch(95.5% 0.004 250)"         # background / surface: o chão da página
   painel: "oklch(100% 0 0)"              # card / popover: branco só em painel
   papel-sombra: "oklch(92.5% 0.006 250)" # secondary / muted / accent: hover e superfície quieta
   tinta: "oklch(20% 0.03 262)"           # foreground, primary, ring
   tinta-suave: "oklch(43% 0.02 262)"     # muted-foreground
   papel: "oklch(98.5% 0.004 250)"        # primary-foreground: texto sobre tinta
-  balao: "oklch(87% 0.17 92)"            # field: o único acento
+  balao: "oklch(87% 0.17 92)"            # field / selection: o único acento
   caneta: "oklch(50% 0.17 258)"          # dado: reservado
   livre: "oklch(50% 0.1 160)"            # status: livre
   avaria: "oklch(52% 0.19 27)"           # destructive: conflito, erro, avaria
@@ -18,6 +18,7 @@ colors:
   borda-campo: "oklch(60% 0.015 255)"    # input (3:1 não textual)
 dark:
   chao: "oklch(19% 0.02 262)"
+  surface: "oklch(21.5% 0.022 262)"
   painel: "oklch(24% 0.025 262)"
   papel-sombra: "oklch(28% 0.025 262)"
   tinta: "oklch(96% 0.005 250)"
@@ -44,7 +45,7 @@ typography:
     type-title: "clamp(2rem, 1.4rem + 2.6vw, 3.5rem) / 1.06 / -0.025em / 300"
     type-heading: "clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem) / 1.12 / -0.02em / 400"
     type-lead: "clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1.45"
-    body: "1.0625rem / 1.55"
+    body: "1.0625rem / 1.55 (parágrafos em 1.6, sem font-synthesis-weight)"
     rotulo: "0.875rem / 1.45 / mono / tabular-nums"
   minimum: "16px no corpo, 14px em interface"
 rounded:
@@ -54,7 +55,8 @@ spacing:
   unit: "4px"
   steps: [4, 8, 12, 16, 24, 32, 48, 64, 96]
   margin: "16px mobile / 32px desktop"
-  section: "clamp(4rem, 2.5rem + 7vw, 11rem)"   # utility: section-y
+  header: "4rem (--header-height, com scroll-padding-top global)"
+  section: "clamp(3rem, 2rem + 4vw, 6rem)"   # utility: section-y (48px / 64px / 96px)
 grid:
   frame: "uma moldura por página, border-x em fio"
   rule: "seções separadas por border-t em fio"
@@ -65,14 +67,17 @@ elevation:
   overlay: "0 1px 2px tinta/8%, 0 12px 32px -8px tinta/24%"   # menus, diálogos, CartDrawer
 motion:
   ease: "cubic-bezier(0.2, 0, 0, 1)"
+  ease-spring: "cubic-bezier(0.22, 1, 0.36, 1)"
+  ease-smooth: "cubic-bezier(0.4, 0, 0.2, 1)"
   fast: "120ms"
   base: "200ms"
+  spring: "250ms (mola curta em seleção, total e aba)"
   slow: "320ms"
-  spring: "mola curta, cerca de 0,35 s, em seleção, total e aba"
   reduced: "obrigatório (prefers-reduced-motion zera viagem, mantém conteúdo)"
 touch:
   minimum: "24px (WCAG 2.2, 2.5.8)"
-  default: "48px (utility: touch-target)"
+  default: "48px (utility: touch-target; extend-touch-target adiciona 8px em pointer: coarse)"
+  feedback: "opacity 60% em a:active / button:active para pointer: coarse"
   galpao: "64px de altura nos botões de ação"
 ---
 
@@ -154,6 +159,7 @@ A `avaria` começou a v2 em 55% de luminosidade e ficava em 4,28:1 sobre papel-s
 - **Atkinson Hyperlegible Mono** só em rótulo curto e número: rótulo de seção, preço em tabela, contagem, data. Use a utility `rotulo` ou `font-mono tabular`. Nunca em parágrafo, nunca em caixa alta com espaçamento aberto.
 - **Corpo com 16px no mínimo, interface com 14px no mínimo.** `text-[11px]` e `text-xs` em texto que precisa ser lido estão fora.
 - Título com no máximo duas linhas em qualquer largura (mire em ~32 caracteres). Texto corrido com 45 a 75 caracteres por linha, alinhado à esquerda.
+- `font-synthesis-weight: none` e `text-rendering: optimizeLegibility` no `body` evitam negrito sintético sobre Aleo 300 e Atkinson.
 - Enquanto telas antigas usarem `font-bold` em título, o peso 700 da Aleo fica carregado em `__root.tsx`. Remover quando a última tela migrar.
 
 ## Forma, espaço e profundidade
@@ -162,14 +168,14 @@ A `avaria` começou a v2 em 55% de luminosidade e ficava em 4,28:1 sobre papel-s
 - **Uma moldura por página.** `max-w-6xl`, `border-x` em fio, fundo `painel`. Cada seção abre com `border-t` em fio e uma `cruzeta` em cada canto superior.
 - **Colunas dividem fio.** Três planos, três métricas ou três módulos ficam numa linha com `border-l` entre eles, não em três cards.
 - **Textura de pontos** (`pontos`) só em faixa quieta: atrás de um painel de demonstração, numa faixa do rodapé. Nunca atrás de texto corrido.
-- **Ritmo:** margem de 16px no celular e 32px no desktop; `section-y` entre seções, sempre maior que qualquer espaço interno.
+- **Ritmo:** margem de 16px no celular e 32px no desktop; `section-y` (48px / 64px / 96px) entre seções, sempre maior que qualquer espaço interno.
 - **Plano em repouso.** Sem sombra, sem brilho, sem vidro. Só o que flutua de verdade (menu, diálogo, `CartDrawer`) usa `--shadow-overlay`.
 
 ## Movimento
 
 - Só em mudança de estado: o estoque quando a data troca, o total quando o pedido cresce, a aba quando alguém toca, a dúvida quando abre.
 - **Nada de fade de entrada por seção** e nada de `filter: blur()` animado.
-- 120ms para feedback de toque, 200ms para transição, 320ms para gaveta e diálogo, mola curta (cerca de 0,35 s) para o marcador de seleção.
+- 120ms para feedback de toque, 200ms para transição, 250ms com `--ease-spring` (`cubic-bezier(0.22, 1, 0.36, 1)`) para resposta de estado, 320ms para gaveta e diálogo.
 - Apenas `transform` e `opacity`. `prefers-reduced-motion` já é global no CSS.
 
 ## Componentes
@@ -232,11 +238,11 @@ A `avaria` começou a v2 em 55% de luminosidade e ficava em 4,28:1 sobre papel-s
 
 ## Onde vive
 
-- `src/styles.css`: tokens, base, utilitários (`type-*`, `tabular`, `rotulo`, `cruzeta`, `pontos`, `section-y`, `touch-target`).
+- `src/styles.css`: tokens, base, utilitários (`type-*`, `tabular`, `rotulo`, `cruzeta`, `pontos`, `section-y`, `touch-target`, `extend-touch-target`, `chip-rail`).
 - `src/routes/__root.tsx`: carregamento das fontes no `head()`.
 - `AGENTS.md`: regras curtas que todo agente lê antes de editar.
 - Este arquivo: a fonte de verdade para qualquer agente (Antigravity, Hub Python).
 
 ## Fontes
 
-Princípios destilados e adaptados de: taste-skill v2, frontend-design (Anthropic), impeccable (formato DESIGN.md), ui-ux-pro-max-skill, WCAG 2.2 e LBI art. 63. Referência de estrutura da v2: firecrawl.dev.
+Princípios destilados e adaptados de: taste-skill v2, frontend-design (Anthropic), impeccable (formato DESIGN.md), ui-ux-pro-max-skill, shadcn-ui/ui, vercel/chatbot, midday-ai/midday, WCAG 2.2 e LBI art. 63. Referência de estrutura da v2: firecrawl.dev.
