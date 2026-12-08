@@ -17,13 +17,14 @@ describe("Design System v2 (PR U1: acabamento global em src/styles.css)", () => 
     expect(css).toContain("scroll-padding-top: var(--header-height);");
   });
 
-  it("aplica acabamento tipografico, toque mobile, barra fina e reduced-motion", () => {
+  it("aplica acabamento tipografico, toque mobile, barra fina acessivel e reduced-motion", () => {
     expect(css).toContain("font-synthesis-weight: none;");
     expect(css).toContain("text-rendering: optimizeLegibility;");
     expect(css).toContain("@media (pointer: coarse)");
-    expect(css).toContain("@utility extend-touch-target");
-    expect(css).toContain("@utility chip-rail");
+    expect(css).toContain(".extend-touch-target");
+    expect(css).toContain(".chip-rail");
     expect(css).toContain("scrollbar-width: thin;");
+    expect(css).toContain("scrollbar-color: var(--input) transparent;");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   });
 

@@ -211,7 +211,7 @@
   * {
     border-color: var(--color-border);
     scrollbar-width: thin;
-    scrollbar-color: var(--fio) transparent;
+    scrollbar-color: var(--input) transparent;
   }
 
   ::-webkit-scrollbar {
@@ -224,7 +224,7 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: var(--fio);
+    background-color: var(--input);
     border-radius: var(--radius);
   }
 
@@ -380,31 +380,6 @@
   min-width: 3rem;
 }
 
-/* Invisible +8px hit-area expansion on coarse pointers without altering visual alignment. */
-@utility extend-touch-target {
-  @media (pointer: coarse) {
-    position: relative;
-    &::after {
-      content: "";
-      position: absolute;
-      inset: -0.5rem;
-    }
-  }
-}
-
-/* Horizontal snap rail on mobile that promotes to a grid at 640px (sm) for chips and filters. */
-@utility chip-rail {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-  @media (min-width: 40rem) {
-    display: grid;
-    overflow-x: visible;
-  }
-}
-
 /* Legacy name kept so existing pages do not break: a flat field, never a gradient. */
 @utility bg-festive {
   background-color: var(--field);
@@ -414,4 +389,34 @@
 /* Decorative confetti is retired by the design system. */
 @utility confetti {
   display: none;
+}
+
+@layer utilities {
+  /* Invisible +8px hit-area expansion on coarse pointers without altering visual alignment. */
+  @media (pointer: coarse) {
+    .extend-touch-target {
+      position: relative;
+    }
+
+    .extend-touch-target::after {
+      content: "";
+      position: absolute;
+      inset: -0.5rem;
+    }
+  }
+
+  /* Horizontal snap rail on mobile that promotes to a grid at 640px (sm) for chips and filters. */
+  .chip-rail {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+
+  @media (min-width: 40rem) {
+    .chip-rail {
+      display: grid;
+      overflow-x: visible;
+    }
+  }
 }
