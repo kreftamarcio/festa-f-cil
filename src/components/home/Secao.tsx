@@ -21,11 +21,7 @@ interface SecaoProps {
 /** Seção da grade de fios: fio no topo, cruzetas, rótulo em mono e título. */
 export function Secao({ id, numero, rotulo, titulo, children }: SecaoProps) {
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-titulo`}
-      className="relative border-t border-border"
-    >
+    <section id={id} aria-labelledby={`${id}-titulo`} className="relative border-t border-border">
       <Cruzetas />
       <header className="px-4 pb-8 pt-12 md:px-8 md:pt-16">
         <p className="rotulo">
