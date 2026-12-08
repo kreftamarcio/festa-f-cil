@@ -6,20 +6,20 @@ Documento de referencia tecnica para evoluir o repositorio `festa-f-cil` em um S
 
 - **Web & SSR:** TanStack Start + React 19 + Vite 8 + Nitro SSR + Tailwind CSS v4 + Radix/shadcn + Zod v4.
 - **TypeScript Estrito:** `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true` (ver `tsconfig.json`).
-- **Banco e Auth:** Supabase (PostgreSQL 15+) conectado a Lovable. Contrato SQL versionado em `docs/database/001_initial_schema.sql`.
-- **Pagamentos (Brasil-First):** Conector nativo **Asaas** na Lovable (PIX, boleto, cartao e assinaturas recorrentes), com suporte opcional a Stripe no mesmo schema.
+- **Banco e Auth:** Supabase (PostgreSQL 15+). Contrato SQL versionado em `docs/database/001_initial_schema.sql`.
+- **Pagamentos (Brasil-First):** **Asaas** (PIX, boleto, cartao e assinaturas recorrentes), com suporte opcional a Stripe no mesmo schema.
 - **Armazenamento de Midia:**
   - **Supabase Storage (privado + signed URLs):** fotos de checklist de saida/retorno e contratos assinados.
   - **Cloudflare R2 (zero egress):** catalogo de fotos publicas em WebP/AVIF para vitrines compartilhadas no WhatsApp.
 - **Plano Analitico & IA (assincrono, fora do checkout):** servico Python 3.12+ (`asyncio.TaskGroup`, `orjson`, DuckDB + Parquet Zstd) para sazonalidade, ROI por peca e reativacao de clientes.
 
-## 2. Regras de Ouro com a Lovable.dev
+## 2. Regras de Ouro do Repositorio
 
-1. **Nunca reescreva historico Git** (`push --force`, rebase/amend em commits ja publicados) — sincroniza direto com o editor Lovable.
-2. **Nunca crie migrations manualmente em `supabase/migrations/`**: alteracoes de schema entram em `docs/database/` e sao aplicadas pela Lovable para manter os tipos TypeScript sincronizados.
+1. **Nunca reescreva historico Git** (`push --force`, rebase/amend em commits ja publicados).
+2. **Nunca crie migrations manualmente em `supabase/migrations/`**: alteracoes de schema entram em `docs/database/` e sao aplicadas via Supabase CLI ou SQL Editor para manter os tipos TypeScript sincronizados.
 3. **Nunca edite `src/routeTree.gen.ts`** manualmente.
 4. **Nao comprima respostas manualmente em rotas SSR (`src/server.ts`)**: a borda ja aplica compressao HTTP.
-5. **Segredos zero no repositorio**: `LOVABLE_API_KEY`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN` e `SUPABASE_SERVICE_ROLE_KEY` vivem apenas nos Secrets da Lovable/Supabase.
+5. **Segredos zero no repositorio**: `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN` e `SUPABASE_SERVICE_ROLE_KEY` vivem apenas nas variaveis de ambiente da Vercel e nos Secrets do Supabase.
 
 ## 3. Modelo de Negocio e Paywall (Enforced no Banco)
 

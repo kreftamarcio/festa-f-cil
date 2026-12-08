@@ -1,10 +1,10 @@
-# Banco de Dados Festa Fácil (Supabase + Lovable.dev)
+# Banco de Dados Festa Fácil (Supabase)
 
 Este diretório guarda o contrato SQL versionado do SaaS **Festa Fácil** e sua suíte de regressão reversível.
 
 ## Por que `docs/database/` e não `supabase/migrations/`?
 
-O `AGENTS.md` gerado pela Lovable determina que migrations em `supabase/migrations/` devem ser criadas pela própria Lovable (ou via Supabase CLI) para manter os tipos TypeScript e o banco sincronizados.
+Os arquivos daqui são o contrato SQL revisado em pull request. Aplique-os no Supabase com a Supabase CLI ou o SQL Editor, na ordem abaixo.
 
 ## Ordem oficial de aplicação (001 → 002 → 003)
 

@@ -5,9 +5,8 @@
 --   1) docs/database/001_initial_schema.sql
 --   2) docs/database/002_saas_enterprise_schema.sql
 --
--- IMPORTANTE (Lovable.dev):
--- Este arquivo vive em docs/database/ para respeitar o AGENTS.md da Lovable
--- (nao criar arquivos manualmente em supabase/migrations/).
+-- IMPORTANTE:
+-- Este arquivo vive em docs/database/ como contrato SQL versionado.
 -- Aplique via Supabase CLI ou SQL Editor na sequencia 001 -> 002 -> 003.
 -- =============================================================================
 

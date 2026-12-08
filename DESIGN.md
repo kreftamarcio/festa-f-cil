@@ -234,8 +234,8 @@ A `avaria` começou a v2 em 55% de luminosidade e ficava em 4,28:1 sobre papel-s
 
 - `src/styles.css`: tokens, base, utilitários (`type-*`, `tabular`, `rotulo`, `cruzeta`, `pontos`, `section-y`, `touch-target`).
 - `src/routes/__root.tsx`: carregamento das fontes no `head()`.
-- `AGENTS.md`: regras curtas que a Lovable lê a cada edição.
-- Este arquivo: a fonte de verdade para qualquer agente (Lovable, Antigravity, Hub Python).
+- `AGENTS.md`: regras curtas que todo agente lê antes de editar.
+- Este arquivo: a fonte de verdade para qualquer agente (Antigravity, Hub Python).
 
 ## Fontes
 
