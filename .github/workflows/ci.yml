@@ -40,13 +40,6 @@ jobs:
         with:
           bun-version: latest
 
-      # TEMPORARIO: sai deste arquivo antes do merge.
-      - name: Limpeza de uso unico
-        run: |
-          if [ -f scripts/expurgo-temp.sh ]; then
-            bash scripts/expurgo-temp.sh
-          fi
-
       # Sem --frozen-lockfile de proposito: se o package.json mudou sem o bun.lock,
       # o Bun regrava o bun.lock aqui e o passo de commit abaixo o envia para a branch do PR.
       # O quality-gate continua usando --frozen-lockfile, entao o portao segue estrito.
